@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planbüro Architektenwerkzeug</title>
-<meta name="claude:search" content="Browser-Werkzeug für Architekturbüros: Projekte anlegen, Machbarkeit mit GRZ, GFZ und Abstandsflächen als isometrisches Modell prüfen, Bauherren-Fragebogen ausfüllen lassen, Bauantragsdaten vorbefüllen, Leistungsphasen als Türen verfolgen, Preisspiegel aus Angeboten bilden und Bautagebuch und Mängel mit Fotos führen. Blaue Kopfleiste, weißes Zeichenpapier, rote Prüfmarkierungen. Ähnlich einer Projektmanagement- und Bauleitungs-App.">
+<meta name="claude:search" content="Büro-Software für Architekten im Browser: Pläne als PDF oder Scan digitalisieren und als DXF ausgeben, Räume per KI lesen, Flächen nach WoFlV im Plan umfahren, Machbarkeit mit GRZ, GFZ und Abstandsflächen, Bauantragsdaten, Kostenschätzung, Preisspiegel, Bautagebuch und Mängel, Leistungsphasen als Türen. Dunkle Seitenleiste, Projektmenü nach Phasen, weiße Arbeitsfläche. Ähnlich einer Projektmanagement- und CAD-Vorbereitungs-App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,66 @@ nav{display:flex;gap:4px;overflow-x:auto;background:var(--blue);padding:0 max(4v
 nav a{flex:none;color:#fffc;text-decoration:none;padding:12px 14px;font-weight:500;border-radius:8px 8px 0 0}
 nav a:hover{color:#fff;background:#ffffff14}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
-main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80px}
+main{max-width:1240px;width:100%;padding:clamp(20px,3vw,40px) clamp(16px,3vw,40px) 80px}
+html,body{height:100%}
+.shell{display:grid;grid-template-columns:220px 236px minmax(0,1fr);min-height:100%}
+.shell.office{grid-template-columns:220px minmax(0,1fr)}
+.shell.office .pm{display:none}
+.side{background:light-dark(#0e1430,#060914);color:#e8ebf4;padding:18px 0;display:flex;flex-direction:column;gap:2px}
+.side .brand{font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;padding:0 18px 4px}
+.side .off{margin:10px 14px 14px;padding:10px 12px;border:1px solid #ffffff22;border-radius:8px;font-size:13px;color:#fffa}
+.side .off b{display:block;color:#fff;font-size:14px}
+.side a,.pm a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;min-height:40px;padding:8px 18px;font-weight:500}
+.side a{color:#ffffffc8}
+.side a:hover{background:#ffffff12;color:#fff}
+.side a[aria-current]{background:var(--blue);color:#fff}
+.side a small{font-size:12px;opacity:.7}
+.pm{background:var(--pap);border-right:1px solid var(--line);padding:16px 0}
+.pm .ph{font-size:13px;color:var(--mut);padding:0 18px 6px}
+.pm select{margin:0 14px 12px;width:calc(100% - 28px)}
+.pm a{color:var(--ink)}
+.pm a:hover{background:var(--blue2)}
+.pm a[aria-current]{background:var(--blue2);box-shadow:inset 3px 0 var(--red);font-weight:600}
+.pm .grp{font-weight:600;padding:12px 18px 4px;border-top:1px solid var(--line);margin-top:6px}
+.pm .grp span{color:var(--mut);margin-right:8px}
+.pm .sub a{padding-left:32px;font-size:15px;min-height:36px}
+@media(max-width:1000px){.shell,.shell.office{display:block}.side,.pm{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:2px;align-items:center}.side .off,.pm .ph{display:none}.side a,.pm a{flex:none;padding:8px 12px;border-radius:6px}.pm{display:flex;border-right:0;border-bottom:1px solid var(--line)}.pm .grp{border:0;margin:0;padding:8px 6px 8px 14px;flex:none;font-size:13px;color:var(--mut)}.pm .sub{display:contents}.pm .sub a{padding-left:12px}.pm select{margin:0;width:auto;flex:none;max-width:220px}#pmn{display:contents}.pm a{white-space:nowrap}.side .brand{flex:none;padding:0 10px;font-size:18px}}
+.steps{display:flex;flex-wrap:wrap;gap:6px 0;list-style:none;padding:0;margin:0 0 18px;font-size:14px}
+.steps li{display:flex;align-items:center;color:var(--mut)}
+.steps li+li::before{content:"";width:28px;height:1px;background:var(--line);margin:0 10px}
+.steps li.on{color:var(--ink);font-weight:600}
+.steps li.done{color:var(--ok)}
+.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;margin-right:6px;font-size:13px}
+.stages{list-style:none;padding:0;margin:0}
+.stages li{padding:8px 0 8px 22px;position:relative;border-bottom:1px solid var(--line)}
+.stages li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:10px;background:var(--line)}
+.stages li.ok::before{background:var(--ok)}
+.stages li.cur::before{background:var(--red)}
+.stages small{display:block;color:var(--mut);font-size:13px}
+.vwrap{overflow:auto;max-height:76vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.vwrap svg{display:block;cursor:crosshair}
+.vwrap .wall{fill:color-mix(in srgb,#1b3fa6 55%,transparent);stroke:#1b3fa6;cursor:pointer}
+.vwrap .wall:hover{fill:#d9291b}
+.vwrap .ln{stroke:#1b3fa6;cursor:pointer}
+.vwrap .ln:hover{stroke:#d9291b}
+.vwrap .area{fill:color-mix(in srgb,#ffd75a 45%,transparent);stroke:#b8860b}
+.vwrap .draft{fill:none;stroke:#d9291b;stroke-dasharray:4 3}
+.vwrap text{fill:#111;font-family:"IBM Plex Sans",sans-serif;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kpi{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-bottom:24px}
+.kpi div{border-top:4px solid var(--blue);padding-top:10px}
+.kpi div.r{border-color:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal div{min-height:74px;background:var(--pap);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:13px;overflow:hidden}
+.cal div.h{min-height:0;background:none;border:0;color:var(--mut);font-weight:600}
+.cal div.x{opacity:.35}
+.cal div.t{border:2px solid var(--blue)}
+.cal i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;background:var(--blue2);border-radius:3px;padding:0 4px;margin-top:2px}
+.cal i.r{background:color-mix(in srgb,var(--red) 20%,transparent)}
+@media(max-width:600px){.cal div{min-height:48px}.cal i{font-size:0;height:6px;padding:0}}
+.todo{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.todo div{flex:1 1 240px}
 .lead{color:var(--mut);max-width:70ch;margin-bottom:22px}
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start}
@@ -79,7 +138,7 @@ button:disabled{opacity:.45;cursor:default}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:middle}
 th{font-size:13px;color:var(--mut);font-weight:600}
-td input{margin:0;min-height:38px;padding:6px 8px}
+td input,td select{margin:0;min-height:38px;padding:6px 8px}td select{min-width:5.5em}
 td.n,th.n{text-align:right}
 .best{background:color-mix(in srgb,var(--ok) 16%,transparent)}
 .scroll{overflow-x:auto}
@@ -104,12 +163,11 @@ td.n,th.n{text-align:right}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header>
-  <h1>Planbüro<small>Werkzeug rund um den Entwurf</small></h1>
-  <label for="psel" style="margin:0;color:#fffc">Projekt<select id="psel"></select></label>
-</header>
-<nav id="nav"></nav>
+<div class="shell" id="shell">
+<aside class="side" id="side"><div class="brand">Planbüro</div></aside>
+<aside class="pm" id="pm"><div class="ph">Dieses Projekt</div><select id="psel" aria-label="Projekt wählen"></select><div id="pmn"></div></aside>
 <main id="main"><p>Wird geladen …</p></main>
+</div>
 <div id="dlg" role="dialog" aria-modal="true"><div id="dlgc"></div></div>
 <div id="toast" role="status"></div>
 <script>
@@ -159,9 +217,15 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.projects)||!S.projects.length)S={projects:[sample(),sample2()],cur:'',roi:{p:4,a:12,h:6,w:3,r:75},office:{name:'Architekturbüro Muster',kam:'AKNW 12345',str:'Ringstraße 1, 50672 Köln'}};
 if(!S.projects.some(p=>p.id===S.cur))S.cur=S.projects[0].id;
+for(const p of S.projects){p.docs??=[];p.jobs??=[];p.areas??=[];p.stand??=0;p.kost??={k200:15000,k300:1950,k400:620,k500:85,k600:0,k700:21}}
+if(!S.lists){const [p1,p2]=S.projects;S.lists={
+ kunden:S.projects.filter(p=>p.a&&p.a.name).map(p=>({id:uid(),name:p.a.name,adr:p.a.adr||'',tel:p.a.tel||'',mail:p.a.mail||''})),
+ handwerker:[{id:uid(),firma:'Zimmerei Wolf',gewerk:'Zimmerei',ansp:'Herr Wolf',tel:'0211 555 0140',mail:''},{id:uid(),firma:'Elektro Yilmaz',gewerk:'Elektro',ansp:'Frau Yilmaz',tel:'0211 555 0177',mail:''}],
+ aufgaben:[{id:uid(),t:'Lageplan beim Vermesser anfragen',proj:p1?.id||'',due:'2026-12-18',done:false},{id:uid(),t:'Statik Gaube abstimmen',proj:p2?.id||'',due:'2026-12-22',done:false}],
+ zeiten:[{id:uid(),d:'2026-12-08',proj:p1?.id||'',lph:'3',h:6,n:'Entwurf Grundrisse'},{id:uid(),d:'2026-12-09',proj:p1?.id||'',lph:'3',h:4.5,n:'Schnitte, Ansichten'},{id:uid(),d:'2026-12-10',proj:p2?.id||'',lph:'8',h:2,n:'Baustellentermin'}]}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich – Fotos verkleinern oder Daten exportieren.')}};
 const P=()=>S.projects.find(p=>p.id===S.cur)||S.projects[0];
-const view=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'projekte'};
+const view=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'uebersicht'};
 
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 function dlg(html,onOk,okLabel){$('#dlgc').innerHTML=html+`<div class="acts"><button id="dok">${esc(okLabel||'OK')}</button><button class="ghost" id="dno">Abbrechen</button></div>`;$('#dlg').classList.add('on');
@@ -253,23 +317,16 @@ function readPhoto(input){return new Promise(res=>{const file=input.files&&input
 
 /* ---------- views ---------- */
 const VIEWS={
-projekte:{html(){const o=S.office;return `<h2>Projekte</h2><p class="lead">Alle Projekte des Büros mit Leistungsumfang und Stand. Ein Klick wählt das Projekt für die anderen Bereiche.</p>
+projekte:{html(){return `<h2>Projekte</h2><p class="lead">Alle Projekte des Büros mit Leistungsumfang und Stand. Ein Klick öffnet das Projekt.</p>
  <div class="grid">${S.projects.map(p=>{const g=prog(p),f=feas(p);return `<button class="card${p.id===S.cur?' cur':''}" data-pick="${p.id}"><h3>${esc(p.name)}</h3><span class="muted">${esc(p.addr||'ohne Adresse')}</span>
  <span><span class="tag">${scopeLabel(p)}</span> <span class="tag ${f.grz<=p.plot.grz?'ok':'bad'}">GRZ ${fmt(f.grz,2)} / ${fmt(p.plot.grz,2)}</span>${p.sample?' <span class="tag">Beispiel</span>':''}</span>
  <div class="bar"><i style="width:${g.tot?g.done/g.tot*100:0}%"></i></div><span>${g.done} / ${g.tot} · ${g.nx?'Jetzt: LPH '+g.nx+' '+LPH[g.nx-1].n:'abgeschlossen'}</span></button>`}).join('')}</div>
- <div class="acts"><button id="newp">Neues Projekt</button><button class="ghost" id="exp">Alle Daten exportieren</button><button class="ghost" id="imp">Daten importieren</button></div>
- <div class="two" style="margin-top:20px"><div class="box"><h3>Aktuelles Projekt</h3>${F('Projektname','name')}${F('Adresse des Grundstücks','addr')}
- <p class="muted">Leistungsumfang</p><div class="row">${LPH.map((l,i)=>`<label class="chk"><input type="checkbox" data-scope="${i+1}"${P().scope.includes(i+1)?' checked':''}>LPH ${i+1}</label>`).join('')}</div>
- <button class="warn" id="delp">Projekt löschen</button></div>
- <div class="box"><h3>Büro</h3><p class="muted">Diese Angaben füllen die Formulare als Entwurfsverfasser.</p>${F('Büroname','office.name',{root:'S'})}${F('Kammer-Mitgliedsnummer','office.kam',{root:'S'})}${F('Anschrift','office.str',{root:'S'})}
- <p class="note">Die Daten liegen nur in diesem Browser. Für Sicherung oder Umzug auf ein anderes Gerät „Alle Daten exportieren“ nutzen.</p></div></div>`},
+ <div class="acts"><button id="newp">Neues Projekt</button></div>`},
  after(){
-  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;save();render()});
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>go('p-uebersicht',b.dataset.pick));
   document.querySelectorAll('[data-scope]').forEach(c=>c.onchange=()=>{const p=P(),n=+c.dataset.scope;p.scope=c.checked?[...new Set([...p.scope,n])].sort((a,b)=>a-b):p.scope.filter(x=>x!==n);save();render()});
-  $('#newp').onclick=()=>{const p=blank();S.projects.push(p);S.cur=p.id;save();render();$('#f-name').focus()};
-  $('#delp').onclick=()=>ask(`Projekt „${P().name}“ löschen?`,'Löschen',()=>{S.projects=S.projects.filter(p=>p.id!==S.cur);if(!S.projects.length)S.projects.push(blank());S.cur=S.projects[0].id;save();render()});
-  $('#exp').onclick=()=>copy(JSON.stringify(S));
-  $('#imp').onclick=()=>dlg('<h3>Daten importieren</h3><p class="muted">Exportierten Text einfügen. Vorhandene Daten werden ersetzt.</p><textarea id="impt" rows="8"></textarea>',()=>{try{const d=JSON.parse($('#impt').value);if(!Array.isArray(d.projects))throw 0;S=d;S.cur=S.projects[0]?.id;save();render();toast('Importiert')}catch(e){toast('Text nicht lesbar');return false}},'Importieren')},
+  const np=$('#newp');if(np)np.onclick=()=>{const p=blank();S.projects.push(p);save();go('p-uebersicht',p.id)};
+  const dp=$('#delp');if(dp)dp.onclick=()=>ask(`Projekt „${P().name}“ löschen?`,'Löschen',()=>{S.projects=S.projects.filter(p=>p.id!==S.cur);if(!S.projects.length)S.projects.push(blank());S.cur=S.projects[0].id;save();go('projekte')})},
  upd(){$('#psel').innerHTML=pselHtml()}},
 
 machbarkeit:{html(){return `<h2>Machbarkeit</h2><p class="lead">Grundstück, Baugrenzen und Baukörper eingeben. Das Modell zeigt Baufenster und Abstandsflächen (0,4 H, mind. 3 m nach BauO NRW). Grün: eingehalten, rot: verletzt.</p>
@@ -359,9 +416,344 @@ rechner:{html(){return `<h2>Rechnet sich das?</h2><p class="lead">Schätzung der
 };
 
 function pselHtml(){return S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===S.cur?' selected':''}>${esc(p.name)}</option>`).join('')}
-function render(){const v=view();
- $('#nav').innerHTML=VIEWLIST.map(([k,l])=>`<a href="#${k}"${k===v||(v==='bauherr'&&k==='fragebogen')?' aria-current="page"':''}>${l}</a>`).join('');
+/* ================= extension: office navigation, plans, areas ================= */
+const SIDE=[['uebersicht','Übersicht'],['projekte','Projekte'],['pruefungen','Prüfungen & Freigaben'],['kunden','Kunden'],['handwerker','Handwerkerregister'],['kalender','Kalender'],['aufgaben','Aufgaben'],['zeiten','Zeiterfassung'],['auftraege','Aufträge'],['rechner','Rechner'],['einstellungen','Einstellungen']];
+const PTOP=[['p-uebersicht','Projektübersicht'],['unterlagen','Pläne & Unterlagen']];
+const PGRP=[['Planung & Bestand',[['machbarkeit','Machbarkeitsstudie'],['digitalisieren','Pläne digitalisieren'],['flaechen','Flächenberechnung'],['fragebogen','Bauherren-Fragebogen'],['formulare','Bauantrag']]],
+ ['Mengen & Kosten',[['kosten','Kostenschätzung']]],['Ausschreibung & Vergabe',[['vergabe','Preisspiegel']]],['Bauleitung',[['bauleitung','Bautagebuch & Mängel']]],['Projektorganisation',[['fortschritt','Fortschritt']]]];
+const OFFICE=new Set(SIDE.map(s=>s[0]));
+const nowStr=()=>{const d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const dts=s=>{const [d,t]=String(s).split(' ');return dde(d)+(t?', '+t+' Uhr':'')};
+const pname=id=>S.projects.find(p=>p.id===id)?.name||'—';
+const go=(v,pid)=>{if(pid){S.cur=pid;save()}if(location.hash==='#'+v)render();else location.hash=v};
+
+/* ---- capabilities (light up when available) ---- */
+const CAP={dl:null,ki:null,kiImg:false};
+if(window.claude&&claude.use){
+ claude.use('downloads').then(d=>{CAP.dl=d}).catch(()=>{});
+ claude.use('sample').then(async s=>{CAP.ki=s;try{const l=s&&await s.limits();CAP.kiImg=!!(l&&l.images)}catch(e){CAP.kiImg=false}if(view()==='digitalisieren')render()}).catch(()=>{})}
+async function dl(name,text,mime){if(CAP.dl){try{await CAP.dl.save({filename:name,data:new Blob([text],{type:mime})});return}catch(e){if(e&&e.code==='declined')return toast('Download abgebrochen')}}copy(text)}
+
+/* ---- IndexedDB for plan files ---- */
+const MEM={};
+const idb=(()=>{let dbp;const open=()=>dbp??=new Promise((res,rej)=>{try{const r=indexedDB.open('planbuero',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+ const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('f',mode);const q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return{get:k=>tx('readonly',s=>s.get(k)).catch(()=>MEM[k]),put:(k,v)=>{MEM[k]=v;return tx('readwrite',s=>s.put(v,k)).catch(()=>{})},del:k=>{delete MEM[k];return tx('readwrite',s=>s.delete(k)).catch(()=>{})}}})();
+const URLS={};
+async function blobUrl(k){if(URLS[k])return URLS[k];const b=await idb.get(k);return b?(URLS[k]=URL.createObjectURL(b)):''}
+
+/* ---- pdf.js, loaded on demand ---- */
+let pdfP;
+function pdfjs(){return pdfP??=new Promise((res,rej)=>{const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+ const add=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
+ add(base+'pdf.min.js').then(()=>add(base+'pdf.worker.min.js')).then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';res(pdfjsLib)}).catch(()=>{pdfP=null;rej(new Error('PDF-Bibliothek nicht geladen'))})})}
+async function openPdf(blob){const lib=await pdfjs();return lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise}
+
+/* ---- sample plan generator (for trying the tool) ---- */
+function samplePlan(){const dpi=200,ppm=dpi/0.0254/100,m=v=>v*ppm,pad=m(2.2);const W=12,D=9.5;
+ const c=document.createElement('canvas');c.width=Math.round(m(W)+2*pad);c.height=Math.round(m(D)+2*pad+m(1));const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#111';
+ const R=(x,y,w,h)=>g.fillRect(pad+m(x),pad+m(y),m(w),m(h));
+ const e=.365,i=.115,t=.24;
+ R(0,0,W,e);R(0,D-e,4,e);R(5.1,D-e,W-5.1,e);R(0,0,e,3.2);R(0,4.6,e,D-4.6);R(W-e,0,e,D);
+ R(5.2,e,t,2.4);R(5.2,3.9,t,D-3.9-e);R(e,4.4,2.2,i);R(3.3,4.4,1.9,i);R(5.2+t,5.6,2.8,i);R(9,5.6,W-9-e,i);R(8.6,5.6+i,i,D-5.6-i-e);
+ g.font=`${Math.round(m(.32))}px sans-serif`;g.textAlign='center';
+ [['Wohnen / Essen',2.6,2.2,'25,12 m²'],['Küche',8.6,2.8,'14,86 m²'],['Bad',10.3,7.6,'7,92 m²'],['Schlafen',2.7,7,'21,40 m²'],['Flur',6.9,7.4,'9,30 m²']].forEach(([n,x,y,a])=>{g.fillText(n,pad+m(x),pad+m(y));g.fillText(a,pad+m(x),pad+m(y+.45))});
+ g.lineWidth=1;g.strokeStyle='#111';g.beginPath();g.moveTo(pad,pad+m(D+.8));g.lineTo(pad+m(W),pad+m(D+.8));g.stroke();
+ g.fillText('12,00 m',pad+m(W/2),pad+m(D+.7));g.textAlign='left';g.fillText('Grundriss EG  M 1:100  (Beispielplan, 200 dpi)',pad,pad-m(.9));
+ return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
+
+/* ---- documents ---- */
+async function addFiles(files){const p=P();let n=0;
+ for(const f of files){const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);if(!isPdf&&!/^image\//.test(f.type)){toast(f.name+': nur PDF oder Bild');continue}
+  const d={id:uid(),name:f.name,type:isPdf?'pdf':'img',t:nowStr(),pages:1,stand:0};
+  if(isPdf){try{d.pages=(await openPdf(f)).numPages}catch(e){toast('PDF konnte nicht gelesen werden: '+e.message);continue}}
+  await idb.put('doc-'+d.id,f);p.docs.push(d);n++}
+ if(n){p.stand++;p.docs.slice(-n).forEach(d=>d.stand=p.stand);save();toast(n+' Datei'+(n>1?'en':'')+' hinzugefügt · Stand der Unterlagen '+p.stand)}render()}
+
+/* ---- rasterize one sheet ---- */
+async function raster(doc,page,o){const blob=await idb.get('doc-'+doc.id);if(!blob)throw new Error(doc.name+' fehlt in diesem Browser');
+ const cv=document.createElement('canvas'),g=cv.getContext('2d');let ppm;
+ if(doc.type==='pdf'){const pdf=await openPdf(blob),pg=await pdf.getPage(page);let dpi=o.pdfDpi;let vp=pg.getViewport({scale:dpi/72});const mx=Math.max(vp.width,vp.height);if(mx>7000){dpi*=7000/mx;vp=pg.getViewport({scale:dpi/72})}
+  cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;ppm=dpi/0.0254/o.scale}
+ else{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('Bild nicht lesbar'));i.src=URL.createObjectURL(blob)});
+  const k=Math.min(1,7000/Math.max(im.width,im.height));cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);ppm=o.dpi*k/0.0254/o.scale}
+ return{cv,ppm}}
+
+/* ---- orthogonal wall / line detection ---- */
+function detect(cv,ppm,o){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data;const dark=new Uint8Array(W*H);
+ for(let i=0,j=0;i<dark.length;i++,j+=4)dark[i]=(d[j]*.3+d[j+1]*.59+d[j+2]*.11)<o.thr?1:0;
+ const walls=[],lines=[];
+ const pass=(horiz,tmin,tmax,lmin,sink)=>{const A=horiz?H:W,B=horiz?W:H,tol=Math.max(2,.04*ppm);let act=[];
+  const fin=q=>{if(q.n>=tmin&&q.n<=tmax){const s=q.ss/q.n,e=q.se/q.n;sink(horiz,s,q.a0,e,q.n)}};
+  for(let a=0;a<=A;a++){const runs=[];
+   if(a<A){let s=-1;for(let b=0;b<=B;b++){const v=b<B&&(horiz?dark[a*W+b]:dark[b*W+a]);if(v){if(s<0)s=b}else if(s>=0){if(b-s>=lmin)runs.push(s,b);s=-1}}}
+   const next=[];for(let r=0;r<runs.length;r+=2){const s=runs[r],e=runs[r+1];let k=-1;for(let z=0;z<act.length;z++){const q=act[z];if(Math.abs(q.s-s)<=tol&&Math.abs(q.e-e)<=tol){k=z;break}}
+    if(k>=0){const q=act[k];act.splice(k,1);q.n++;q.ss+=s;q.se+=e;q.s=s;q.e=e;next.push(q)}else next.push({a0:a,n:1,s,e,ss:s,se:e})}
+   for(const q of act)fin(q);act=next}};
+ if(o.mode!=='lines'){const sink=(h,s,a0,e,n)=>walls.push(h?{x:s/ppm,y:a0/ppm,w:(e-s)/ppm,h:n/ppm}:{x:a0/ppm,y:s/ppm,w:n/ppm,h:(e-s)/ppm});
+  pass(true,Math.max(2,o.tmin*ppm),o.tmax*ppm,Math.max(8,o.lmin*ppm),sink);pass(false,Math.max(2,o.tmin*ppm),o.tmax*ppm,Math.max(8,o.lmin*ppm),sink)}
+ if(o.mode!=='walls'){const sink=(h,s,a0,e,n)=>{const c=(a0+n/2)/ppm;lines.push(h?[s/ppm,c,e/ppm,c]:[c,s/ppm,c,e/ppm])};
+  const tm=Math.max(2,.035*ppm);pass(true,1,tm,Math.max(8,o.lmin*ppm),sink);pass(false,1,tm,Math.max(8,o.lmin*ppm),sink)}
+ return{walls,lines}}
+
+/* ---- KI room recognition ---- */
+async function kiRooms(cv,scale){const k=Math.min(1,1568/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);const g=c.getContext('2d');g.drawImage(cv,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+ const prompt=`Du liest einen Architektur-Grundriss (Bild). Angegebener Maßstab: 1:${scale}. Antworte ausschließlich mit JSON in genau dieser Form:
+{"geschoss": string oder null, "raeume": [{"name": string, "flaeche_m2": Zahl oder null, "quelle": "beschriftet" oder "geschaetzt"}], "hinweise": [string]}
+Regeln: Übernimm Flächenangaben, die im Plan stehen, exakt (quelle "beschriftet"). Schätze nur, wenn keine Angabe im Plan steht, und setze dann quelle "geschaetzt". Erfinde keine Räume. Hinweise kurz, z. B. unleserliche Stellen oder fehlender Maßstab.`;
+ let v;try{v=await CAP.ki.json(prompt,{images:[blob],modelTier:'default'})}catch(e){if(e&&e.code==='not_granted'){CAP.ki=null;throw new Error('KI nicht freigegeben')}const t=(e&&e.text)||'';try{v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(_){throw new Error((e&&e.message)||'KI-Antwort nicht lesbar')}}
+ const rooms=(Array.isArray(v&&v.raeume)?v.raeume:[]).slice(0,80).map(r=>({id:uid(),n:String(r.name??'Raum').slice(0,60),a:Number.isFinite(+r.flaeche_m2)&&r.flaeche_m2!==null?+r.flaeche_m2:'',q:r.quelle==='beschriftet'?'beschriftet':'geschätzt'}));
+ return{rooms,geschoss:v&&v.geschoss?String(v.geschoss).slice(0,40):'',hints:(Array.isArray(v&&v.hinweise)?v.hinweise:[]).slice(0,8).map(h=>String(h).slice(0,200))}}
+
+/* ---- exports ---- */
+function dxf(job){const L=[];const p=(...a)=>L.push(...a.map(String));
+ p(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,6,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,4);
+ [['WAENDE',5],['LINIEN',8],['RAEUME',1],['FLAECHEN',2]].forEach(([n,c])=>p(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS'));p(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ const f=v=>(+v).toFixed(4);let ox=0;
+ job.sheets.forEach((s,si)=>{const H=s.H/s.ppm,Y=y=>H-y;const ln=(x1,y1,x2,y2,lay)=>p(0,'LINE',8,lay,10,f(x1+ox),20,f(Y(y1)),30,0,11,f(x2+ox),21,f(Y(y2)),31,0);
+  const tx=(x,y,h,t,lay)=>p(0,'TEXT',8,lay,10,f(x+ox),20,f(Y(y)),30,0,40,f(h),1,t.replace(/[\r\n]/g,' '));
+  s.walls.forEach(w=>{ln(w.x,w.y,w.x+w.w,w.y,'WAENDE');ln(w.x+w.w,w.y,w.x+w.w,w.y+w.h,'WAENDE');ln(w.x+w.w,w.y+w.h,w.x,w.y+w.h,'WAENDE');ln(w.x,w.y+w.h,w.x,w.y,'WAENDE')});
+  s.lines.forEach(l=>ln(...l,'LINIEN'));
+  P().areas.filter(a=>a.job===job.id&&a.si===si).forEach(a=>{a.pts.forEach((q,k)=>{const r=a.pts[(k+1)%a.pts.length];ln(q[0],q[1],r[0],r[1],'FLAECHEN')});const c=cen(a.pts);tx(c[0],c[1],.25,a.n+' '+fmt(polyA(a.pts),2)+' m2','FLAECHEN')});
+  tx(0,-0.6,.35,s.name,'RAEUME');s.rooms.forEach((r,k)=>tx(0,-1.2-k*.5,.25,r.n+(r.a!==''?' '+fmt(r.a,2)+' m2':''),'RAEUME'));
+  ox+=s.W/s.ppm+5});
+ p(0,'ENDSEC',0,'EOF');return L.join('\r\n')}
+function svgOut(s){const Wm=s.W/s.ppm,Hm=s.H/s.ppm;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wm.toFixed(3)} ${Hm.toFixed(3)}" width="${(Wm*10).toFixed(1)}mm" height="${(Hm*10).toFixed(1)}mm"><g fill="#000">${s.walls.map(w=>`<rect x="${w.x.toFixed(3)}" y="${w.y.toFixed(3)}" width="${w.w.toFixed(3)}" height="${w.h.toFixed(3)}"/>`).join('')}</g><g stroke="#000" stroke-width="0.02">${s.lines.map(l=>`<line x1="${l[0].toFixed(3)}" y1="${l[1].toFixed(3)}" x2="${l[2].toFixed(3)}" y2="${l[3].toFixed(3)}"/>`).join('')}</g></svg>`}
+const csvq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+function csvRooms(job){return 'Blatt;Raum;Fläche m²;Quelle\r\n'+job.sheets.flatMap(s=>s.rooms.map(r=>[s.name,r.n,r.a===''?'':fmt(r.a,2),r.q].map(csvq).join(';'))).join('\r\n')}
+const polyA=pts=>Math.abs(pts.reduce((s,q,i)=>{const r=pts[(i+1)%pts.length];return s+q[0]*r[1]-r[0]*q[1]},0))/2;
+const cen=pts=>[pts.reduce((s,q)=>s+q[0],0)/pts.length,pts.reduce((s,q)=>s+q[1],0)/pts.length];
+
+/* ---- plan viewer (svg in metres over the raster) ---- */
+const VW={zoom:100,mode:'',pts:[],orig:true};
+async function mountViewer(el,job,si,opt){const s=job.sheets[si];if(!s){el.innerHTML='<p class="muted">Kein Blatt.</p>';return}
+ const url=await blobUrl('img-'+job.id+'-'+si);const Wm=s.W/s.ppm,Hm=s.H/s.ppm,fs=Math.max(Wm,Hm)/70;
+ const areas=P().areas.filter(a=>a.job===job.id&&a.si===si);
+ el.innerHTML=`<div class="vwrap"><svg viewBox="0 0 ${Wm} ${Hm}" style="width:${VW.zoom}%"><image href="${url}" x="0" y="0" width="${Wm}" height="${Hm}" preserveAspectRatio="none" opacity="${VW.orig?1:.15}"/>
+ ${opt.vec?s.walls.map((w,k)=>`<rect class="wall" data-w="${k}" x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" vector-effect="non-scaling-stroke"><title>Wand ${fmt(Math.max(w.w,w.h),2)} × ${fmt(Math.min(w.w,w.h),2)} m – Klick entfernt</title></rect>`).join('')+s.lines.map((l,k)=>`<line class="ln" data-l="${k}" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join(''):''}
+ ${opt.areas?areas.map(a=>{const c=cen(a.pts);return `<polygon class="area" points="${a.pts.map(q=>q.join(',')).join(' ')}" vector-effect="non-scaling-stroke"/><text x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${esc(a.n)} ${fmt(polyA(a.pts)*a.f/100,2)} m²</text>`}).join(''):''}
+ <polyline class="draft" id="draft" points="${VW.pts.map(q=>q.join(',')).join(' ')}" vector-effect="non-scaling-stroke" stroke-width="2"/></svg></div>`;
+ const svg=el.querySelector('svg');
+ svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());const xy=[+q.x.toFixed(3),+q.y.toFixed(3)];
+  const t=e.target;
+  if(!VW.mode&&opt.vec&&t.dataset.w){s.walls.splice(+t.dataset.w,1);save();opt.redraw();return}
+  if(!VW.mode&&opt.vec&&t.dataset.l){s.lines.splice(+t.dataset.l,1);save();opt.redraw();return}
+  if(VW.mode==='cal'||VW.mode==='area'){VW.pts.push(xy);$('#draft').setAttribute('points',VW.pts.map(q=>q.join(',')).join(' '));opt.onPoint?.(VW.pts)}})}
+function calibrate(job,si,done){const s=job.sheets[si],[a,b]=VW.pts,dm=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ dlg(`<h3>Maßstab kalibrieren</h3><p>Gemessen: ${fmt(dm,3)} m nach aktuellem Maßstab.</p><label for="calm">Tatsächliche Länge<input id="calm" type="number" step="any" inputmode="decimal" value="${dm.toFixed(2)}"><span class="u">m</span></label>`,()=>{const real=parseFloat($('#calm').value);if(!(real>0))return false;const k=real/dm;
+  s.walls=s.walls.map(w=>({x:w.x*k,y:w.y*k,w:w.w*k,h:w.h*k}));s.lines=s.lines.map(l=>l.map(v=>v*k));P().areas.filter(x=>x.job===job.id&&x.si===si).forEach(x=>x.pts=x.pts.map(q=>[q[0]*k,q[1]*k]));s.ppm/=k;save();toast('Maßstab angepasst (Faktor '+fmt(k,4)+')');done()},'Übernehmen');VW.pts=[];VW.mode=''}
+
+/* ---- wizard state ---- */
+const WZ={step:1,sel:{},scale:100,dpi:300,pdfDpi:150,mode:'walls',thr:110,tmin:.06,tmax:.6,lmin:.5,ki:true,fmt:{dxf:true,svg:true,csv:true},job:'',si:0,busy:false,log:[]};
+const jobStage=j=>j.st==='Geprüft'?3:j.st==='Digitalisiert'?2:1;
+const stagesHtml=j=>{const n=jobStage(j);return `<ul class="stages">${[['Unterlagen','Sobald die Planblätter ausgewählt sind'],['Digitalisiert','Sobald die Ergebnisdateien gespeichert sind'],['Geprüft & übergeben','Fachliche Prüfung und Übergabe durch das Büro']].map(([t,d],i)=>`<li class="${i<n?'ok':i===n?'cur':''}"><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
+const jobCard=(j,pid)=>`<div class="box"><h3>Pläne digitalisieren</h3><p class="muted">${dts(j.t)} · Stand der Unterlagen ${j.stand}${pid?' · '+esc(pname(pid)):''}</p><div class="two"><div><p class="big" style="font-size:34px">${jobStage(j)} / 3</p><p class="muted">${j.sheets.length} Planblatt${j.sheets.length===1?'':'blätter'} · ${j.sheets.reduce((s,x)=>s+x.walls.length,0)} Wände · ${j.sheets.reduce((s,x)=>s+x.rooms.length,0)} Räume</p></div>${stagesHtml(j)}</div>
+ <p class="muted">Ausgabe: ${Object.entries(j.fmt||{}).filter(x=>x[1]).map(x=>x[0].toUpperCase()).join(', ')||'—'}</p><div class="acts"><button class="ghost" data-openjob="${j.id}"${pid?` data-pid="${pid}"`:''}>Ergebnis öffnen</button></div></div>`;
+function bindJobBtns(){document.querySelectorAll('[data-openjob]').forEach(b=>b.onclick=()=>{WZ.job=b.dataset.openjob;WZ.si=0;WZ.step=4;go('digitalisieren',b.dataset.pid)})}
+
+async function runJob(){const p=P(),sel=Object.entries(WZ.sel).filter(x=>x[1]).map(x=>x[0].split(':'));if(!sel.length)return toast('Bitte Planblätter wählen');
+ WZ.busy=true;WZ.log=[];const job={id:uid(),t:nowStr(),stand:p.stand,st:'Unterlagen',sheets:[],fmt:{...WZ.fmt},scale:WZ.scale,mode:WZ.mode,hints:[]};p.jobs.unshift(job);save();render();
+ const log=t=>{WZ.log.push(t);const e=$('#jlog');if(e)e.innerHTML=WZ.log.map(x=>`<li>${esc(x)}</li>`).join('')};
+ const tick=()=>new Promise(r=>setTimeout(r,30));
+ for(const [docId,pg] of sel){const doc=p.docs.find(d=>d.id===docId);if(!doc)continue;const name=doc.name+(doc.pages>1?' · Seite '+pg:'');
+  try{log(name+': wird gerastert …');await tick();const {cv,ppm}=await raster(doc,+pg,WZ);
+   log(name+': Linien und Wände werden erkannt …');await tick();const r=detect(cv,ppm,WZ);
+   const si=job.sheets.length;await idb.put('img-'+job.id+'-'+si,await new Promise(res=>cv.toBlob(res,'image/jpeg',.85)));
+   const sh={name,W:cv.width,H:cv.height,ppm,walls:r.walls,lines:r.lines,rooms:[],geschoss:''};job.sheets.push(sh);
+   log(`${name}: ${r.walls.length} Wände, ${r.lines.length} Linien`);
+   if(WZ.ki&&CAP.ki&&CAP.kiImg){log(name+': KI liest Räume und Flächen …');try{const k=await kiRooms(cv,WZ.scale);sh.rooms=k.rooms;sh.geschoss=k.geschoss;job.hints.push(...k.hints.map(h=>name+': '+h));log(`${name}: ${k.rooms.length} Räume erkannt`)}catch(e){log(name+': KI-Erkennung nicht möglich – '+e.message)}}
+  }catch(e){log(name+': Fehler – '+e.message)}
+  save()}
+ job.st=job.sheets.length?'Digitalisiert':'Unterlagen';save();WZ.busy=false;WZ.job=job.id;WZ.si=0;WZ.step=4;toast('Digitalisierung abgeschlossen');render()}
+
+Object.assign(VIEWS,{
+uebersicht:{html(){const all=S.projects;const od=all.reduce((s,p)=>s+p.defects.filter(d=>d.st!=='erledigt').length,0);const ot=S.lists.aufgaben.filter(a=>!a.done).length;const chk=checks().length;const ev=events().filter(e=>e.d>=today()).sort((a,b)=>a.d<b.d?-1:1).slice(0,6);
+ return `<h2>Übersicht</h2><p class="lead">Stand des Büros am ${dde(today())}.</p>
+ <div class="kpi"><div><span class="muted">Projekte</span><p class="big">${all.length}</p></div><div class="${chk?'r':''}"><span class="muted">Zu prüfen & freizugeben</span><p class="big">${chk}</p></div><div><span class="muted">Offene Aufgaben</span><p class="big">${ot}</p></div><div class="${od?'r':''}"><span class="muted">Offene Mängel</span><p class="big">${od}</p></div></div>
+ <div class="two"><div class="box"><h3>Nächste Termine</h3><ul class="log">${ev.map(e=>`<li><span class="muted">${dde(e.d)}</span><span>${esc(e.t)}<br><small class="muted">${esc(e.p)}</small></span></li>`).join('')||'<li>Keine anstehenden Termine.</li>'}</ul><div class="acts"><a class="btn ghost" href="#kalender">Kalender</a></div></div>
+ <div class="box"><h3>Projekte</h3>${all.map(p=>{const g=prog(p);return `<p style="margin:12px 0 4px"><a href="#p-uebersicht" data-pick2="${p.id}">${esc(p.name)}</a> <span class="muted">${g.done} / ${g.tot}</span></p><div class="bar"><i style="width:${g.tot?g.done/g.tot*100:0}%"></i></div>`}).join('')}</div></div>`},
+ after(){document.querySelectorAll('[data-pick2]').forEach(a=>a.onclick=e=>{e.preventDefault();go('p-uebersicht',a.dataset.pick2)})}},
+
+'p-uebersicht':{html(){const p=P(),g=prog(p),f=feas(p);return `<h2>${esc(p.name)}</h2><p class="lead">${esc(p.addr||'ohne Adresse')} · ${scopeLabel(p)}</p>
+ <div class="now"><span class="big">${g.done} / ${g.tot}</span><span style="font-size:20px">${g.nx?'Jetzt: LPH '+g.nx+' '+LPH[g.nx-1].n:'Alle beauftragten Schritte erledigt'}</span></div>
+ <div class="kpi"><div><span class="muted">GRZ</span><p class="big">${fmt(f.grz,2)}</p></div><div><span class="muted">BGF</span><p class="big">${fmt(f.bgf)} m²</p></div><div><span class="muted">Unterlagen</span><p class="big">${p.docs.length}</p></div><div class="${p.defects.some(d=>d.st!=='erledigt')?'r':''}"><span class="muted">Offene Mängel</span><p class="big">${p.defects.filter(d=>d.st!=='erledigt').length}</p></div></div>
+ <div class="two"><div class="box"><h3>Stammdaten</h3>${F('Projektname','name')}${F('Adresse des Grundstücks','addr')}<p class="muted">Leistungsumfang</p><div class="row">${LPH.map((l,i)=>`<label class="chk"><input type="checkbox" data-scope="${i+1}"${p.scope.includes(i+1)?' checked':''}>LPH ${i+1}</label>`).join('')}</div><button class="warn" id="delp">Projekt löschen</button></div>
+ <div class="box"><h3>Bauherrschaft</h3><p>${esc(p.a.name||'noch offen')}<br><span class="muted">${esc(p.a.adr||'')}</span></p><p class="muted">${esc([p.a.tel,p.a.mail].filter(Boolean).join(' · '))}</p><div class="acts"><a class="btn ghost" href="#fragebogen">Fragebogen</a><a class="btn ghost" href="#fortschritt">Fortschritt</a></div></div></div>`},
+ after(){VIEWS.projekte.after.call(this)},upd(){$('#psel').innerHTML=pselHtml()}},
+
+unterlagen:{html(){const p=P();return `<h2>Pläne & Unterlagen</h2><p class="lead">Bestandspläne als PDF oder Bild (Scan, Foto). Jede neue Lieferung erhöht den Stand der Unterlagen. Die Dateien bleiben in diesem Browser.</p>
+ <div class="box"><label for="up">PDF oder Bilder hinzufügen<input id="up" type="file" accept="application/pdf,image/*" multiple></label><div class="acts"><button class="ghost" id="smp">Beispielplan erzeugen</button></div><p class="muted">Aktueller Stand der Unterlagen: ${p.stand}</p></div>
+ <div class="box" style="margin-top:20px"><h3>${p.docs.length} Datei${p.docs.length===1?'':'en'}</h3><table class="stack"><thead><tr><th>Datei</th><th>Art</th><th>Seiten</th><th>Stand</th><th>Hinzugefügt</th><th></th></tr></thead><tbody>${p.docs.map((d,i)=>`<tr><td>${esc(d.name)}</td><td>${d.type==='pdf'?'PDF':'Bild'}</td><td>${d.pages}</td><td>${d.stand}</td><td>${dts(d.t)}</td><td><button class="ghost" data-deldoc="${i}">Entfernen</button></td></tr>`).join('')||'<tr><td colspan="6">Noch keine Unterlagen.</td></tr>'}</tbody></table>
+ <div class="acts"><a class="btn" href="#digitalisieren">Pläne digitalisieren</a></div></div>`},
+ after(){const p=P();$('#up').onchange=e=>addFiles([...e.target.files]);
+  $('#smp').onclick=async()=>{const b=await samplePlan();const f=new File([b],'Beispielplan EG 1-100.png',{type:'image/png'});WZ.dpi=200;WZ.scale=100;addFiles([f])};
+  document.querySelectorAll('[data-deldoc]').forEach(b=>b.onclick=()=>{const d=p.docs[+b.dataset.deldoc];ask(`„${d.name}“ entfernen?`,'Entfernen',()=>{p.docs.splice(+b.dataset.deldoc,1);idb.del('doc-'+d.id);save();render()})})}},
+
+digitalisieren:{html(){const p=P(),st=WZ.step;const job=p.jobs.find(j=>j.id===WZ.job)||p.jobs[0];
+ const steps=`<ol class="steps">${['Pläne wählen','Ausgabe festlegen','Starten','Ergebnis prüfen'].map((t,i)=>`<li class="${i+1===st?'on':i+1<st?'done':''}"><b>${i+1}</b>${t}</li>`).join('')}</ol>`;
+ let body='';
+ if(st===1){const sheets=p.docs.flatMap(d=>Array.from({length:d.pages},(_,k)=>({d,pg:k+1})));
+  body=`<div class="box"><h3>Planblätter wählen</h3>${sheets.length?sheets.map(({d,pg})=>`<label class="chk"><input type="checkbox" data-sel="${d.id}:${pg}"${WZ.sel[d.id+':'+pg]?' checked':''}>${esc(d.name)}${d.pages>1?' · Seite '+pg:''} <span class="muted">Stand ${d.stand}</span></label>`).join(''):'<p>Noch keine Unterlagen. Lade PDFs oder Bilder hoch oder erzeuge einen Beispielplan.</p><div class="acts"><a class="btn" href="#unterlagen">Zu Pläne & Unterlagen</a></div>'}
+  <div class="acts"><button id="nx"${Object.values(WZ.sel).some(Boolean)?'':' disabled'}>Weiter</button></div></div>`}
+ if(st===2){const kiOk=CAP.ki&&CAP.kiImg;
+  body=`<div class="two"><div class="box"><h3>Maßstab und Quelle</h3>
+  <label for="wsc">Maßstab der Vorlage<select id="wsc">${[50,100,200,500].map(s=>`<option value="${s}"${WZ.scale==s?' selected':''}>1:${s}</option>`).join('')}</select></label>
+  <div class="row"><label for="wdpi">Scan-Auflösung Bilder<input id="wdpi" type="number" value="${WZ.dpi}"><span class="u">dpi</span></label><label for="wpd">Rasterung PDF<input id="wpd" type="number" value="${WZ.pdfDpi}"><span class="u">dpi</span></label></div>
+  <p class="muted">Fotos oder Scans mit unbekannter Auflösung nach dem Lauf über „Maßstab kalibrieren“ an einem bekannten Maß einstellen.</p></div>
+  <div class="box"><h3>Erkennung und Ausgabe</h3>
+  <label for="wmo">Darstellung der Wände<select id="wmo"><option value="walls"${WZ.mode==='walls'?' selected':''}>Gefüllt (schwarz/poché)</option><option value="lines"${WZ.mode==='lines'?' selected':''}>Nur Linien</option><option value="both"${WZ.mode==='both'?' selected':''}>Beides</option></select></label>
+  <div class="row"><label for="wtn">Wand min.<input id="wtn" type="number" step="any" value="${WZ.tmin}"><span class="u">m</span></label><label for="wtx">Wand max.<input id="wtx" type="number" step="any" value="${WZ.tmax}"><span class="u">m</span></label><label for="wln">Länge min.<input id="wln" type="number" step="any" value="${WZ.lmin}"><span class="u">m</span></label><label for="wth">Schwelle<input id="wth" type="number" value="${WZ.thr}"></label></div>
+  <label class="chk"><input type="checkbox" id="wki"${WZ.ki&&kiOk?' checked':''}${kiOk?'':' disabled'}>KI liest Räume und Flächen${kiOk?'':' (in dieser Ansicht nicht verfügbar)'}</label>
+  <p class="muted" style="margin-top:12px">Ausgabe</p><div class="row">${['dxf','svg','csv'].map(k=>`<label class="chk"><input type="checkbox" data-fmt="${k}"${WZ.fmt[k]?' checked':''}>${k.toUpperCase()}</label>`).join('')}</div></div></div>
+  <div class="acts"><button class="ghost" id="bk">Zurück</button><button id="nx">Weiter</button></div>`}
+ if(st===3){const n=Object.values(WZ.sel).filter(Boolean).length;
+  body=`<div class="box"><h3>${WZ.busy?'Digitalisierung läuft …':'Bereit'}</h3><p>${n} Planblatt${n===1?'':'blätter'} · Maßstab 1:${WZ.scale} · ${WZ.mode==='walls'?'gefüllte Wände':WZ.mode==='lines'?'Linien':'Wände und Linien'}${WZ.ki&&CAP.ki&&CAP.kiImg?' · mit KI-Raumerkennung':''} · Ausgabe ${Object.entries(WZ.fmt).filter(x=>x[1]).map(x=>x[0].toUpperCase()).join(', ')}</p>
+  <p class="muted">Planerkennung wertet die Unterlagen aus. Das Ergebnis prüfst und gibst du im nächsten Schritt selbst frei.</p><ul class="log" id="jlog">${WZ.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="acts"><button class="ghost" id="bk"${WZ.busy?' disabled':''}>Zurück</button><button id="go"${WZ.busy?' disabled':''}>Digitalisierung starten</button></div></div>`}
+ if(st===4){if(!job)body='<div class="box"><p>Noch kein Ergebnis.</p></div>';else{const s=job.sheets[WZ.si]||job.sheets[0];
+  body=`<div class="box"><div class="tabs">${p.jobs.map(j=>`<button class="ghost" data-job="${j.id}" aria-pressed="${j.id===job.id}">${dts(j.t)}</button>`).join('')}</div>
+  <p class="muted">${dts(job.t)} · Stand der Unterlagen ${job.stand} · Maßstab 1:${job.scale}</p>
+  ${job.sheets.length>1?`<div class="tabs">${job.sheets.map((x,i)=>`<button class="ghost" data-si="${i}" aria-pressed="${i===WZ.si}">${esc(x.name)}</button>`).join('')}</div>`:''}
+  ${s?`<div class="acts"><label for="zm" style="margin:0;min-width:160px">Zoom<input id="zm" type="range" min="100" max="400" step="25" value="${VW.zoom}"></label><label class="chk"><input type="checkbox" id="org"${VW.orig?' checked':''}>Vorlage zeigen</label><button class="ghost" id="cal">${VW.mode==='cal'?'Zwei Punkte anklicken …':'Maßstab kalibrieren'}</button></div>
+  <div id="vw"></div><p class="muted">Blau: erkannte Wände und Linien. Klick auf ein Element entfernt es. Wand-Gesamtlänge ${fmt(s.walls.reduce((a,w)=>a+Math.max(w.w,w.h),0),1)} m.</p>`:'<p>Keine Blätter im Ergebnis.</p>'}</div>
+  <div class="two" style="margin-top:20px"><div class="box"><h3>Räume${s&&s.geschoss?' · '+esc(s.geschoss):''}</h3>${s?`<table><thead><tr><th>Raum</th><th class="n">m²</th><th>Quelle</th><th></th></tr></thead><tbody>${s.rooms.map((r,i)=>`<tr><td><input aria-label="Raum" data-rm="${i}" data-k="n" value="${esc(r.n)}"></td><td class="n"><input aria-label="Fläche" type="number" step="any" data-rm="${i}" data-k="a" value="${esc(r.a)}" style="width:6.5em"></td><td>${esc(r.q)}</td><td><button class="ghost" data-delrm="${i}" aria-label="Raum entfernen">✕</button></td></tr>`).join('')}
+  <tr><td><b>Summe</b></td><td class="n"><b>${fmt(s.rooms.reduce((a,r)=>a+(+r.a||0),0),2)}</b></td><td></td><td></td></tr></tbody></table><div class="acts"><button class="ghost" id="addrm">Raum hinzufügen</button></div>`:''}
+  ${job.hints.length?`<p class="note">${job.hints.map(esc).join('<br>')}</p>`:''}</div>
+  <div class="box"><h3>Übergabe</h3>${stagesHtml(job)}<div class="acts">${job.fmt.dxf?'<button class="ghost" id="ddxf">DXF (Meter)</button>':''}${job.fmt.svg&&s?'<button class="ghost" id="dsvg">SVG</button>':''}${job.fmt.csv?'<button class="ghost" id="dcsv">Raumliste CSV</button>':''}</div>
+  ${job.st==='Geprüft'?'<p><span class="tag ok">Geprüft & übergeben</span></p>':`<button id="chk"${job.st==='Digitalisiert'?'':' disabled'}>Geprüft & übergeben</button>`}
+  <div class="acts"><a class="btn ghost" href="#flaechen">Flächen berechnen</a><button class="ghost" id="newjob">Neue Digitalisierung</button><button class="ghost" id="deljob" style="color:var(--red)">Ergebnis löschen</button></div></div></div>`}}
+ return `<h2>Pläne digitalisieren</h2><p class="lead">Vorhandene Pläne vorlagengetreu digitalisieren: PDF oder Scan rein, Wände, Linien und Räume heraus, CAD-Ausgabe in Metern.</p>${steps}${body}
+ ${st!==4&&p.jobs.length?`<h3 style="margin-top:28px">Bisherige Aufträge</h3><div class="grid">${p.jobs.slice(0,4).map(j=>jobCard(j)).join('')}</div>`:''}`},
+ after(){const p=P(),job=p.jobs.find(j=>j.id===WZ.job)||p.jobs[0];bindJobBtns();
+  const nx=$('#nx'),bk=$('#bk');if(nx)nx.onclick=()=>{WZ.step++;render()};if(bk)bk.onclick=()=>{WZ.step--;render()};
+  document.querySelectorAll('[data-sel]').forEach(c=>c.onchange=()=>{WZ.sel[c.dataset.sel]=c.checked;$('#nx').disabled=!Object.values(WZ.sel).some(Boolean)});
+  const num=(id,k)=>{const e=$(id);if(e)e.onchange=()=>{const v=parseFloat(e.value);if(v>0)WZ[k]=v}};
+  num('#wdpi','dpi');num('#wpd','pdfDpi');num('#wtn','tmin');num('#wtx','tmax');num('#wln','lmin');num('#wth','thr');
+  if($('#wsc'))$('#wsc').onchange=e=>WZ.scale=+e.target.value;if($('#wmo'))$('#wmo').onchange=e=>WZ.mode=e.target.value;if($('#wki'))$('#wki').onchange=e=>WZ.ki=e.target.checked;
+  document.querySelectorAll('[data-fmt]').forEach(c=>c.onchange=()=>WZ.fmt[c.dataset.fmt]=c.checked);
+  if($('#go'))$('#go').onclick=runJob;
+  if(WZ.step!==4||!job)return;
+  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{WZ.job=b.dataset.job;WZ.si=0;render()});
+  document.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{WZ.si=+b.dataset.si;VW.pts=[];VW.mode='';render()});
+  const s=job.sheets[WZ.si];
+  if(s){const redraw=()=>mountViewer($('#vw'),job,WZ.si,{vec:true,areas:false,redraw,onPoint:pts=>{if(VW.mode==='cal'&&pts.length===2)calibrate(job,WZ.si,render)}});redraw();
+   $('#zm').oninput=e=>{VW.zoom=+e.target.value;const sv=$('#vw svg');if(sv)sv.style.width=VW.zoom+'%'};
+   $('#org').onchange=e=>{VW.orig=e.target.checked;redraw()};
+   $('#cal').onclick=()=>{VW.mode=VW.mode==='cal'?'':'cal';VW.pts=[];render()};
+   document.querySelectorAll('[data-rm]').forEach(i=>i.onchange=()=>{const r=s.rooms[+i.dataset.rm];r[i.dataset.k]=i.dataset.k==='a'?(i.value===''?'':parseFloat(i.value)):i.value;if(i.dataset.k==='a')r.q='bearbeitet';save();render()});
+   document.querySelectorAll('[data-delrm]').forEach(b=>b.onclick=()=>{s.rooms.splice(+b.dataset.delrm,1);save();render()});
+   $('#addrm').onclick=()=>{s.rooms.push({id:uid(),n:'Raum',a:'',q:'bearbeitet'});save();render()}}
+  const base=(p.name+' '+job.t.replace(/[: ]/g,'-')).replace(/[^\wäöüÄÖÜß\-]+/g,'_');
+  if($('#ddxf'))$('#ddxf').onclick=()=>dl(base+'.dxf',dxf(job),'application/dxf');
+  if($('#dsvg'))$('#dsvg').onclick=()=>dl(base+'-blatt'+(WZ.si+1)+'.svg',svgOut(s),'image/svg+xml');
+  if($('#dcsv'))$('#dcsv').onclick=()=>dl(base+'-raeume.csv','﻿'+csvRooms(job),'text/csv');
+  if($('#chk'))$('#chk').onclick=()=>ask('Ergebnis fachlich geprüft und zur Übergabe freigeben?','Freigeben',()=>{job.st='Geprüft';p.log.unshift({d:today(),t:'Digitalisierung geprüft & übergeben'});save();render()});
+  $('#newjob').onclick=()=>{WZ.step=1;WZ.log=[];render()};
+  $('#deljob').onclick=()=>ask('Dieses Ergebnis löschen?','Löschen',()=>{p.jobs=p.jobs.filter(j=>j.id!==job.id);p.areas=p.areas.filter(a=>a.job!==job.id);job.sheets.forEach((_,i)=>idb.del('img-'+job.id+'-'+i));WZ.job='';WZ.step=p.jobs.length?4:1;save();render()})}},
+
+flaechen:{html(){const p=P();const job=p.jobs.find(j=>j.id===WZ.job)||p.jobs[0];
+ if(!job)return `<h2>Flächenberechnung</h2><p class="lead">Räume direkt im digitalisierten Plan umfahren, Fläche nach Wohnflächenverordnung anrechnen.</p><div class="box"><p>Zuerst einen Plan digitalisieren.</p><div class="acts"><a class="btn" href="#digitalisieren">Pläne digitalisieren</a></div></div>`;
+ const si=Math.min(WZ.si,job.sheets.length-1),ar=p.areas.filter(a=>a.job===job.id);const tot=ar.reduce((s,a)=>s+polyA(a.pts)*a.f/100,0);
+ return `<h2>Flächenberechnung</h2><p class="lead">„Raum zeichnen“, dann die Ecken im Plan anklicken und abschließen. Anrechnung nach WoFlV: 100 % ab 2 m lichter Höhe, 50 % zwischen 1 und 2 m, 25 % für Balkone und Terrassen (bis 50 %).</p>
+ <div style="display:grid;gap:20px"><div class="box"><div class="tabs">${p.jobs.map(j=>`<button class="ghost" data-job="${j.id}" aria-pressed="${j.id===job.id}">${dts(j.t)}</button>`).join('')}</div>${job.sheets.length>1?`<div class="tabs">${job.sheets.map((x,i)=>`<button class="ghost" data-si="${i}" aria-pressed="${i===si}">${esc(x.name)}</button>`).join('')}</div>`:''}
+ <div class="acts"><button id="draw">${VW.mode==='area'?'Raum abschließen ('+VW.pts.length+' Punkte)':'Raum zeichnen'}</button>${VW.mode==='area'?'<button class="ghost" id="undo">Letzten Punkt zurück</button><button class="ghost" id="cancel">Abbrechen</button>':''}<label for="zm" style="margin:0;min-width:150px">Zoom<input id="zm" type="range" min="100" max="400" step="25" value="${VW.zoom}"></label></div><div id="vw"></div></div>
+ <div class="box"><h3>Anrechenbar ${fmt(tot,2)} m²</h3><table><thead><tr><th>Raum</th><th class="n">Grundfl.</th><th>Anr.</th><th class="n">m²</th><th></th></tr></thead><tbody>${ar.map(a=>{const i=p.areas.indexOf(a);return `<tr><td><input aria-label="Raumname" data-ar="${i}" value="${esc(a.n)}"></td><td class="n">${fmt(polyA(a.pts),2)}</td><td><select aria-label="Anrechnung" data-arf="${i}">${[100,50,25,0].map(f=>`<option value="${f}"${a.f==f?' selected':''}>${f} %</option>`).join('')}</select></td><td class="n">${fmt(polyA(a.pts)*a.f/100,2)}</td><td><button class="ghost" data-delar="${i}" aria-label="Fläche löschen">✕</button></td></tr>`}).join('')||'<tr><td colspan="5">Noch keine Räume gezeichnet.</td></tr>'}</tbody></table>
+ <div class="acts"><button class="ghost" id="tofw"${ar.length?'':' disabled'}>Als Wohnfläche ins Projekt übernehmen</button><button class="ghost" id="fcsv"${ar.length?'':' disabled'}>Flächenliste CSV</button></div>
+ <p class="note">Grundfläche aus dem Plan in Plan-Maßstab; Putzabzug und Höhenbereiche im Einzelfall prüfen.</p></div></div>`},
+ after(){const p=P();const job=p.jobs.find(j=>j.id===WZ.job)||p.jobs[0];if(!job)return;const si=Math.min(WZ.si,job.sheets.length-1);
+  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{WZ.job=b.dataset.job;WZ.si=0;VW.pts=[];VW.mode='';render()});
+  document.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{WZ.si=+b.dataset.si;VW.pts=[];VW.mode='';render()});
+  const redraw=()=>mountViewer($('#vw'),job,si,{vec:false,areas:true,redraw,onPoint:()=>{const b=$('#draw');if(b)b.textContent='Raum abschließen ('+VW.pts.length+' Punkte)'}});redraw();
+  $('#zm').oninput=e=>{VW.zoom=+e.target.value;const sv=$('#vw svg');if(sv)sv.style.width=VW.zoom+'%'};
+  $('#draw').onclick=()=>{if(VW.mode!=='area'){VW.mode='area';VW.pts=[];render();return}
+   if(VW.pts.length<3)return toast('Mindestens drei Punkte anklicken');const pts=VW.pts.slice();
+   dlg(`<h3>Raum: ${fmt(polyA(pts),2)} m² Grundfläche</h3><label for="arn">Bezeichnung<input id="arn" value="Raum ${p.areas.filter(a=>a.job===job.id).length+1}"></label><label for="arf">Anrechnung<select id="arf"><option value="100">100 %</option><option value="50">50 % (1–2 m lichte Höhe)</option><option value="25">25 % (Balkon, Terrasse)</option><option value="0">0 % (unter 1 m)</option></select></label>`,
+    ()=>{p.areas.push({id:uid(),job:job.id,si,n:$('#arn').value||'Raum',f:+$('#arf').value,pts});VW.mode='';VW.pts=[];save();render()},'Speichern')};
+  const u=$('#undo');if(u)u.onclick=()=>{VW.pts.pop();render()};const c=$('#cancel');if(c)c.onclick=()=>{VW.mode='';VW.pts=[];render()};
+  document.querySelectorAll('[data-ar]').forEach(i=>i.onchange=()=>{p.areas[+i.dataset.ar].n=i.value;save();render()});
+  document.querySelectorAll('[data-arf]').forEach(i=>i.onchange=()=>{p.areas[+i.dataset.arf].f=+i.value;save();render()});
+  document.querySelectorAll('[data-delar]').forEach(b=>b.onclick=()=>{p.areas.splice(+b.dataset.delar,1);save();render()});
+  const ar=p.areas.filter(a=>a.job===job.id),tot=ar.reduce((s,a)=>s+polyA(a.pts)*a.f/100,0);
+  $('#tofw').onclick=()=>{p.a.wfl=String(Math.round(tot*100)/100);save();toast('Wohnfläche '+fmt(tot,2)+' m² übernommen')};
+  $('#fcsv').onclick=()=>dl('flaechen.csv','﻿Raum;Grundfläche m²;Anrechnung %;Anrechenbar m²\r\n'+ar.map(a=>[a.n,fmt(polyA(a.pts),2),a.f,fmt(polyA(a.pts)*a.f/100,2)].map(csvq).join(';')).join('\r\n'),'text/csv')}},
+
+kosten:{html(){const p=P(),f=feas(p),k=p.kost,free=Math.max(0,f.A-f.fp);
+ const rows=[['200','Vorbereitende Maßnahmen',+k.k200,'pauschal'],['300','Bauwerk – Baukonstruktionen',k.k300*f.bgf,fmt(k.k300)+' €/m² BGF'],['400','Bauwerk – Technische Anlagen',k.k400*f.bgf,fmt(k.k400)+' €/m² BGF'],['500','Außenanlagen',k.k500*free,fmt(k.k500)+' €/m² Freifläche'],['600','Ausstattung',+k.k600,'pauschal']];
+ const b=rows[1][2]+rows[2][2];rows.push(['700','Baunebenkosten',b*k.k700/100,fmt(k.k700)+' % von KG 300+400']);const tot=rows.reduce((s,r)=>s+r[2],0),mx=Math.max(...rows.map(r=>r[2]),1),bud=+p.a.budget||0;
+ return `<h2>Kostenschätzung</h2><p class="lead">Grobe Schätzung nach DIN 276 aus BGF ${fmt(f.bgf)} m² und Freifläche ${fmt(free)} m² der Machbarkeitsstudie. Die Kennwerte sind Annahmen und gehören an eigene Projekte oder BKI-Werte angepasst.</p>
+ <div class="two"><div class="box"><h3>Kennwerte</h3>${F('KG 200 pauschal','kost.k200',{t:'number',u:'€'})}<div class="row">${F('KG 300','kost.k300',{t:'number',u:'€/m²'})}${F('KG 400','kost.k400',{t:'number',u:'€/m²'})}</div><div class="row">${F('KG 500','kost.k500',{t:'number',u:'€/m²'})}${F('KG 600 pauschal','kost.k600',{t:'number',u:'€'})}</div>${F('KG 700','kost.k700',{t:'number',u:'%'})}</div>
+ <div class="box" id="kout"><p class="muted">Gesamtkosten brutto</p><p class="big">${eur(tot)}</p>${bud?`<p><span class="tag ${tot<=bud?'ok':'bad'}">Budget ${eur(bud)} · ${tot<=bud?'eingehalten':'überschritten um '+eur(tot-bud)}</span></p>`:''}
+ <div class="rank" style="margin-top:16px">${rows.map(r=>`<div><span>KG ${r[0]}</span><i style="width:${r[2]/mx*100}%"></i><b>${eur(r[2])}</b></div>`).join('')}</div>
+ <table class="stack" style="margin-top:16px"><thead><tr><th>KG</th><th>Bezeichnung</th><th>Ansatz</th><th class="n">Betrag</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[3]}</td><td class="n">${eur(r[2])}</td></tr>`).join('')}</tbody></table></div></div>`},
+ upd(e){if(e&&e.type==='change')render()}},
+
+pruefungen:{html(){const c=checks();return `<h2>Prüfungen & Freigaben</h2><p class="lead">Alles, was auf eine fachliche Prüfung, eine Freigabe oder eine überfällige Frist wartet.</p>
+ <div class="box">${c.map((x,i)=>`<div class="todo"><div><b>${esc(x.t)}</b><br><span class="muted">${esc(pname(x.pid))}</span></div><button class="ghost" data-chk="${i}">${esc(x.b)}</button></div>`).join('')||'<p>Nichts offen.</p>'}</div>`},
+ after(){const c=checks();document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{const x=c[+b.dataset.chk];if(x.job){WZ.job=x.job;WZ.step=4;WZ.si=0}go(x.v,x.pid)})}},
+
+auftraege:{html(){const js=S.projects.flatMap(p=>p.jobs.map(j=>({j,p})));return `<h2>Aufträge</h2><p class="lead">Alle Digitalisierungen des Büros. Stand und Ergebnis findest du hier, während du weiterarbeitest.</p><div class="grid">${js.map(({j,p})=>jobCard(j,p.id)).join('')||'<div class="box"><p>Noch keine Aufträge.</p></div>'}</div>`},after(){bindJobBtns()}},
+
+kalender:{html(){const m=S.calM||today().slice(0,7);const [y,mo]=m.split('-').map(Number);const first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate(),off=(first.getDay()+6)%7;const ev=events().filter(e=>e.d.startsWith(m));
+ const cells=[];for(let i=0;i<off;i++)cells.push('<div class="x"></div>');
+ for(let d=1;d<=days;d++){const ds=m+'-'+String(d).padStart(2,'0');const es=ev.filter(e=>e.d===ds);cells.push(`<div class="${ds===today()?'t':''}"><b>${d}</b>${es.map(e=>`<i class="${e.r?'r':''}" title="${esc(e.t)}">${esc(e.t)}</i>`).join('')}</div>`)}
+ const mn=first.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+ return `<h2>Kalender</h2><p class="lead">Fristen und Termine aus Aufgaben, Mängeln, Bauanträgen, Abnahmen und Bautagebuch.</p>
+ <div class="acts"><button class="ghost" id="cp" aria-label="Voriger Monat">‹</button><h3 style="margin:0;align-self:center;min-width:10em;text-align:center">${mn}</h3><button class="ghost" id="cn" aria-label="Nächster Monat">›</button><button class="ghost" id="ct">Heute</button></div>
+ <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="h">${d}</div>`).join('')}${cells.join('')}</div>
+ <div class="box" style="margin-top:20px"><h3>${ev.length} Einträge im ${first.toLocaleDateString('de-DE',{month:'long'})}</h3><ul class="log">${ev.sort((a,b)=>a.d<b.d?-1:1).map(e=>`<li><span class="muted">${dde(e.d)}</span><span${e.r?' class="ck-bad"':''}>${esc(e.t)} <small class="muted">· ${esc(e.p)}</small></span></li>`).join('')||'<li>Keine Einträge.</li>'}</ul></div>`},
+ after(){const sh=n=>{const [y,m]=(S.calM||today().slice(0,7)).split('-').map(Number);const d=new Date(y,m-1+n,1);S.calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()};$('#cp').onclick=()=>sh(-1);$('#cn').onclick=()=>sh(1);$('#ct').onclick=()=>{S.calM='';render()}}},
+
+einstellungen:{html(){return `<h2>Einstellungen</h2><div class="two"><div class="box"><h3>Büro</h3><p class="muted">Diese Angaben füllen die Formulare als Entwurfsverfasser.</p>${F('Büroname','office.name',{root:'S'})}${F('Kammer-Mitgliedsnummer','office.kam',{root:'S'})}${F('Anschrift','office.str',{root:'S'})}</div>
+ <div class="box"><h3>Daten</h3><p>Projekte, Listen und Ergebnisse liegen in diesem Browser. Plandateien und Rasterbilder liegen getrennt im Browser-Speicher und sind nicht im Export enthalten.</p><div class="acts"><button class="ghost" id="exp">Alle Daten exportieren</button><button class="ghost" id="imp">Daten importieren</button></div></div></div>`},
+ after(){$('#exp').onclick=()=>dl('planbuero-export.json',JSON.stringify(S),'application/json');
+  $('#imp').onclick=()=>dlg('<h3>Daten importieren</h3><p class="muted">Exportierten Text einfügen. Vorhandene Daten werden ersetzt.</p><textarea id="impt" rows="8"></textarea>',()=>{try{const d=JSON.parse($('#impt').value);if(!Array.isArray(d.projects))throw 0;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}catch(e){toast('Text nicht lesbar');return false}},'Importieren')}}
+});
+
+/* ---- generic office lists ---- */
+const LISTS={
+ kunden:{t:'Kunden',lead:'Bauherrschaften und Ansprechpersonen.',f:[['name','Name'],['adr','Anschrift'],['tel','Telefon'],['mail','E-Mail','email']]},
+ handwerker:{t:'Handwerkerregister',lead:'Firmen nach Gewerk, für Ausschreibung, Bauleitung und Mängel.',f:[['firma','Firma'],['gewerk','Gewerk',['Rohbau','Zimmerei','Dachdeckung','Fenster','Elektro','Sanitär/Heizung','Trockenbau','Estrich','Fliesen','Maler','Sonstiges']],['ansp','Ansprechperson'],['tel','Telefon'],['mail','E-Mail','email']]},
+ aufgaben:{t:'Aufgaben',lead:'Aufgaben mit Projekt und Frist; Fristen erscheinen im Kalender.',f:[['t','Aufgabe'],['proj','Projekt','proj'],['due','Fällig','date'],['done','Erledigt','check']]},
+ zeiten:{t:'Zeiterfassung',lead:'Stunden je Projekt und Leistungsphase.',f:[['d','Datum','date'],['proj','Projekt','proj'],['lph','LPH',['1','2','3','4','5','6','7','8','9']],['h','Stunden','number'],['n','Tätigkeit']]}};
+const lInput=(k,f,row,i)=>{const [key,l,t]=f;const v=row?row[key]:'';const id=row?`l-${k}-${i}-${key}`:`n-${k}-${key}`;const dp=row?` data-p="lists.${k}.${i}.${key}" data-root="S"`:'';
+ if(t==='check')return `<input type="checkbox" id="${id}" aria-label="${l}"${dp}${v?' checked':''}>`;
+ if(t==='proj')return `<select id="${id}" aria-label="${l}"${dp}><option value=""></option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===v?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
+ if(Array.isArray(t))return `<select id="${id}" aria-label="${l}"${dp}>${t.map(o=>`<option${o==v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ return `<input id="${id}" aria-label="${l}"${dp} type="${t||'text'}"${t==='number'?' step="any"':''} value="${esc(row?v:(t==='date'?today():''))}">`};
+for(const [k,c] of Object.entries(LISTS))VIEWS[k]={html(){const rows=S.lists[k]||[];let extra='';
+ if(k==='zeiten'){const by={};rows.forEach(r=>{by[r.proj]=(by[r.proj]||0)+(+r.h||0)});const mx=Math.max(1,...Object.values(by));extra=`<div class="box" style="margin-bottom:20px"><h3>${fmt(rows.reduce((s,r)=>s+(+r.h||0),0),1)} Stunden gesamt</h3><div class="rank">${Object.entries(by).map(([p,h])=>`<div><span>${esc(pname(p))}</span><i style="width:${h/mx*100}%"></i><b>${fmt(h,1)} h</b></div>`).join('')}</div></div>`}
+ return `<h2>${c.t}</h2><p class="lead">${c.lead}</p>${extra}
+ <div class="box"><h3>Neu</h3><div class="row">${c.f.map(f=>`<label for="n-${k}-${f[0]}"${f[2]==='check'?' class="chk"':''}>${f[1]}${lInput(k,f)}</label>`).join('')}</div><button id="ladd">Hinzufügen</button></div>
+ <div class="box scroll" style="margin-top:20px"><table class="stack"><thead><tr>${c.f.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${c.f.map(f=>`<td>${lInput(k,f,r,i)}</td>`).join('')}<td><button class="ghost" data-ldel="${i}" aria-label="Löschen">✕</button></td></tr>`).join('')||`<tr><td colspan="${c.f.length+1}">Noch keine Einträge.</td></tr>`}</tbody></table></div>`},
+ after(){$('#ladd').onclick=()=>{const r={id:uid()};for(const [key,,t] of c.f){const e=$(`#n-${k}-${key}`);r[key]=t==='check'?e.checked:t==='number'?(parseFloat(e.value)||0):e.value}
+   if(!String(r[c.f[0][0]]).trim()&&c.f[0][2]!=='date')return toast('Bitte „'+c.f[0][1]+'“ ausfüllen');(S.lists[k]??=[]).unshift(r);save();render()};
+  document.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>{S.lists[k].splice(+b.dataset.ldel,1);save();render()})},
+ upd(e){if(e&&e.type==='change'&&(k==='zeiten'||e.target.type==='checkbox'))render()}};
+
+/* ---- cross-project collections ---- */
+function events(){const ev=[];const t=today();
+ S.lists.aufgaben.forEach(a=>{if(a.due)ev.push({d:a.due,t:'Aufgabe: '+a.t,p:pname(a.proj),r:!a.done&&a.due<t})});
+ for(const p of S.projects){p.defects.forEach(d=>{if(d.due)ev.push({d:d.due,t:'Mangelfrist: '+d.t,p:p.name,r:d.st!=='erledigt'&&d.due<t})});
+  if(p.sub)ev.push({d:p.sub,t:'Bauantrag eingereicht',p:p.name});if(p.abn)ev.push({d:p.abn.d,t:'Abnahme',p:p.name});p.diary.forEach(e=>ev.push({d:e.d,t:'Bautagebuch',p:p.name}))}
+ return ev}
+function checks(){const c=[],t=today();
+ for(const p of S.projects){
+  p.jobs.filter(j=>j.st==='Digitalisiert').forEach(j=>c.push({t:'Digitalisierung vom '+dts(j.t)+' prüfen',b:'Ergebnis prüfen',v:'digitalisieren',pid:p.id,job:j.id}));
+  if(p.scope.includes(4)&&!p.sub){const miss=docs(p).reduce((s,d)=>s+d.f.filter(x=>x[1]===''||x[1]==null).length,0);if(miss)c.push({t:`Bauantrag: ${miss} Felder fehlen`,b:'Formulare öffnen',v:'formulare',pid:p.id})}
+  p.scope.filter(n=>p.lph[n]&&!p.vis[n]).forEach(n=>c.push({t:`LPH ${n} erledigt, aber nicht für die Bauherrschaft freigegeben`,b:'Freigeben',v:'fortschritt',pid:p.id}));
+  p.defects.filter(d=>d.st!=='erledigt'&&d.due&&d.due<t).forEach(d=>c.push({t:'Mangelfrist überschritten: '+d.t,b:'Mängel öffnen',v:'bauleitung',pid:p.id}))}
+ S.lists.aufgaben.filter(a=>!a.done&&a.due&&a.due<t).forEach(a=>c.push({t:'Aufgabe überfällig: '+a.t,b:'Aufgaben öffnen',v:'aufgaben',pid:a.proj||S.cur}));
+ return c}
+
+function render(){const v=view(),office=OFFICE.has(v);
+ $('#shell').classList.toggle('office',office);
+ const nchk=checks().length;
+ $('#side').innerHTML=`<div class="brand">Planbüro</div><div class="off">Büro<b>${esc(S.office.name)}</b></div>`+SIDE.map(([k,l])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${l}${k==='projekte'?`<small>${S.projects.length}</small>`:k==='pruefungen'&&nchk?`<small>${nchk}</small>`:''}</a>`).join('');
  $('#psel').innerHTML=pselHtml();
+ const cur=v==='bauherr'?'fragebogen':v;
+ $('#pmn').innerHTML=PTOP.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')+PGRP.map(([g,items],i)=>`<div class="grp"><span>${i+1}</span>${g}</div><div class="sub">${items.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}</div>`).join('');
  $('#main').innerHTML=VIEWS[v].html();VIEWS[v].after?.()}
 
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.p)return;
