@@ -34,6 +34,7 @@ html,body{height:100%}
 .side .brand{font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;padding:0 18px 4px}
 .side .off{margin:10px 14px 14px;padding:10px 12px;border:1px solid #ffffff22;border-radius:8px;font-size:13px;color:#fffa}
 .side .off b{display:block;color:#fff;font-size:14px}
+.side .off span{display:block;margin-top:4px;font-size:12px}
 .side a,.pm a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;min-height:40px;padding:8px 18px;font-weight:500}
 .side a{color:#ffffffc8}
 .side a:hover{background:#ffffff12;color:#fff}
@@ -223,7 +224,49 @@ if(!S.lists){const [p1,p2]=S.projects;S.lists={
  handwerker:[{id:uid(),firma:'Zimmerei Wolf',gewerk:'Zimmerei',ansp:'Herr Wolf',tel:'0211 555 0140',mail:''},{id:uid(),firma:'Elektro Yilmaz',gewerk:'Elektro',ansp:'Frau Yilmaz',tel:'0211 555 0177',mail:''}],
  aufgaben:[{id:uid(),t:'Lageplan beim Vermesser anfragen',proj:p1?.id||'',due:'2026-12-18',done:false},{id:uid(),t:'Statik Gaube abstimmen',proj:p2?.id||'',due:'2026-12-22',done:false}],
  zeiten:[{id:uid(),d:'2026-12-08',proj:p1?.id||'',lph:'3',h:6,n:'Entwurf Grundrisse'},{id:uid(),d:'2026-12-09',proj:p1?.id||'',lph:'3',h:4.5,n:'Schnitte, Ansichten'},{id:uid(),d:'2026-12-10',proj:p2?.id||'',lph:'8',h:2,n:'Baustellentermin'}]}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich – Fotos verkleinern oder Daten exportieren.')}};
+/* ---- storage: artifact database when available, else this browser ---- */
+const ST={db:null,assets:null,mode:'local',ready:!(window.claude&&window.claude.use),last:{},q:Promise.resolve(),timer:0,status:'',slow:false,pend:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(ST.mode==='local')toast('Speichern im Browser nicht möglich – Daten exportieren.')}
+ if(ST.mode==='db'){clearTimeout(ST.timer);setStatus('Speichert …');ST.timer=setTimeout(flush,700)}};
+function setStatus(t){ST.status=t;const e=document.getElementById('sst');if(e)e.textContent=t}
+function normP(p){const b=blank();for(const k of Object.keys(b))if(p[k]==null)p[k]=b[k];p.kost??={k200:15000,k300:1950,k400:620,k500:85,k600:0,k700:21};p.stand??=0;return p}
+function normS(){S.projects=(S.projects||[]).map(normP);S.lists??={};for(const k of ['kunden','handwerker','aufgaben','zeiten'])S.lists[k]??=[];S.roi??={p:4,a:12,h:6,w:3,r:75};S.office??={name:'',kam:'',str:''};if(!S.projects.some(p=>p.id===S.cur))S.cur=S.projects[0]?.id||''}
+function flush(){ST.q=ST.q.then(async()=>{const db=ST.db;if(!db)return;const want={'buero/meta':{office:S.office,roi:S.roi,lists:S.lists,cur:S.cur}};for(const p of S.projects)want['projekte/'+p.id]=p;let err=null;
+ for(const [path,body] of Object.entries(want)){const js=JSON.stringify(body);if(ST.last[path]===js)continue;const prev=ST.last[path];ST.last[path]=js;
+  try{await db.doc(path).set(JSON.parse(js))}catch(e){err=e;if(prev===undefined)delete ST.last[path];else ST.last[path]=prev}}
+ for(const path of Object.keys(ST.last))if(!(path in want)){try{await db.doc(path).delete();delete ST.last[path]}catch(e){err=e}}
+ if(!err)return setStatus('Gespeichert');
+ if(err.code==='quota_exceeded'){setStatus('Speicher voll');toast('Speicher voll: alte Digitalisierungen oder Fotos löschen.')}
+ else if(err.code==='invalid_argument'){setStatus('Nicht gespeichert');toast('Ein Projekt ist zu groß zum Speichern (über 256 KB). Alte Digitalisierungen löschen.')}
+ else setStatus('Nicht gespeichert – nächster Versuch bei der nächsten Änderung')})}
+function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest('#main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ST.pend=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(ST.pend){ST.pend=false;softRender()}},50));
+async function initStore(){if(!(window.claude&&window.claude.use))return;
+ const tm=setTimeout(()=>{if(!ST.ready){ST.slow=true;render()}},10000);
+ let db=null;try{db=await window.claude.use('db')}catch(e){}
+ if(!db){clearTimeout(tm);ST.ready=true;ST.mode='local';render();return}
+ ST.db=db;window.claude.use('assets').then(a=>{ST.assets=a}).catch(()=>{});
+ let P0=null,M0=null;
+ const start=()=>{if(ST.ready||!P0||!M0)return;clearTimeout(tm);
+  const projects=P0.map(d=>structuredClone(d.data()));const m=M0.exists?structuredClone(M0.data()):null;
+  if(!projects.length&&!m){let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY))}catch(e){}const own=(loc&&Array.isArray(loc.projects)?loc.projects:[]).filter(p=>!p.sample);
+   S={projects:own,cur:own[0]?.id||'',roi:loc?.roi,office:loc&&own.length?loc.office:null,lists:own.length?loc.lists:null};normS();ST.mode='db';ST.ready=true;if(own.length)save()}
+  else{S={projects,cur:m?.cur||'',roi:m?.roi,office:m?.office,lists:m?.lists};normS();P0.forEach(d=>ST.last['projekte/'+d.id]=JSON.stringify(d.data()));if(m)ST.last['buero/meta']=JSON.stringify(M0.data());ST.mode='db';ST.ready=true}
+  setStatus('Gespeichert');render()};
+ const fail=e=>{if(!ST.ready){clearTimeout(tm);ST.ready=true;ST.mode='local';render();toast('Speicher nicht erreichbar – vorerst nur in diesem Browser.')}else setStatus('Verbindung unterbrochen')};
+ db.collection('projekte').onSnapshot(snap=>{if(!ST.ready){if(snap.metadata.fromCache)return;P0=snap.docs;return start()}
+  if(snap.metadata.hasPendingWrites)return;let ch=false;
+  for(const c of snap.docChanges()){const path='projekte/'+c.doc.id;
+   if(c.type==='removed'){if(path in ST.last){S.projects=S.projects.filter(p=>p.id!==c.doc.id);delete ST.last[path];ch=true}continue}
+   const js=JSON.stringify(c.doc.data());if(js===ST.last[path])continue;ST.last[path]=js;const np=normP(structuredClone(c.doc.data()));const i=S.projects.findIndex(p=>p.id===c.doc.id);if(i>=0)S.projects[i]=np;else S.projects.push(np);ch=true}
+  if(ch){if(!S.projects.some(p=>p.id===S.cur))S.cur=S.projects[0]?.id||'';softRender()}},fail);
+ db.doc('buero/meta').onSnapshot(snap=>{if(!ST.ready){if(snap.metadata.fromCache)return;M0=snap;return start()}
+  if(snap.metadata.hasPendingWrites||!snap.exists)return;const js=JSON.stringify(snap.data());if(js===ST.last['buero/meta'])return;ST.last['buero/meta']=js;const m=structuredClone(snap.data());S.office=m.office||S.office;S.roi=m.roi||S.roi;S.lists=m.lists||S.lists;normS();softRender()},fail)}
+/* files: asset store when available, browser cache always */
+async function putFile(key,blob){await idb.put(key,blob);if(ST.assets){try{const up=await ST.assets.upload(blob);return up.id}catch(e){toast('Datei nur in diesem Browser gespeichert: '+((e&&e.message)||'Upload fehlgeschlagen'))}}return ''}
+async function getFile(key,asset){const b=await idb.get(key);if(b)return b;if(asset){const r=await fetch('/_blob/'+encodeURIComponent(asset));if(r.ok){const x=await r.blob();idb.put(key,x);return x}}return null}
+function dropFile(key,asset){idb.del(key);if(asset&&ST.assets)ST.assets.delete(asset).catch(()=>{})}
+const isrc=u=>/^(data:image\/|\/_blob\/)/.test(String(u||''))?esc(u):'';
 const P=()=>S.projects.find(p=>p.id===S.cur)||S.projects[0];
 const view=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'uebersicht'};
 
@@ -313,7 +356,7 @@ const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
 
 /* ---------- photos ---------- */
-function readPhoto(input){return new Promise(res=>{const file=input.files&&input.files[0];if(!file)return res('');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res('');im.src=r.result};r.readAsDataURL(file)})}
+function readPhoto(input){return new Promise(res=>{const file=input.files&&input.files[0];if(!file)return res('');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(async b=>{if(ST.assets&&b){try{const up=await ST.assets.upload(b);return res('/_blob/'+up.id)}catch(e){toast('Foto nur lokal gespeichert')}}res(c.toDataURL('image/jpeg',.7))},'image/jpeg',.75)};im.onerror=()=>res('');im.src=r.result};r.readAsDataURL(file)})}
 
 /* ---------- views ---------- */
 const VIEWS={
@@ -396,9 +439,9 @@ vergabe:{html(){const p=P(),L=p.lv;const tot=L.firms.map(f=>L.items.reduce((s,it
 bauleitung:{html(){const p=P();const open=p.defects.filter(d=>d.st!=='erledigt').length;return `<h2>Bauleitung</h2><p class="lead">Bautagebuch, Mängel und Abnahme mit Fotos vom Handy. Die Abnahme öffnet die Tür für LPH 8, alle Mängel erledigt die für LPH 9.</p>
  <div class="two"><div class="box"><h3>Bautagebuch-Eintrag</h3><div class="row"><label for="dd">Datum<input id="dd" type="date" value="${today()}"></label><label for="dw">Wetter<select id="dw">${['Sonnig','Bewölkt','Regen','Frost','Wind'].map(x=>`<option>${x}</option>`).join('')}</select></label><label for="dn">Personal<input id="dn" type="number" inputmode="numeric" value="2"></label></div>
  <label for="dt">Tätigkeiten, Besonderheiten<textarea id="dt"></textarea></label><label for="dp">Foto<input id="dp" type="file" accept="image/*" capture="environment"></label><button id="dadd">Eintrag speichern</button></div>
- <div class="box"><h3>Bautagebuch</h3>${p.diary.map(e=>`<div class="ent">${e.img?`<img src="${e.img}" alt="Baustellenfoto">`:''}<div><b>${dde(e.d)}</b> · ${esc(e.w)} · ${esc(e.n)} Pers.<p>${esc(e.t)}</p></div></div>`).join('')||'<p class="muted">Noch keine Einträge.</p>'}</div></div>
+ <div class="box"><h3>Bautagebuch</h3>${p.diary.map(e=>`<div class="ent">${isrc(e.img)?`<img src="${isrc(e.img)}" alt="Baustellenfoto" loading="lazy">`:''}<div><b>${dde(e.d)}</b> · ${esc(e.w)} · ${esc(e.n)} Pers.<p>${esc(e.t)}</p></div></div>`).join('')||'<p class="muted">Noch keine Einträge.</p>'}</div></div>
  <div class="two" style="margin-top:24px"><div class="box"><h3>Mangel erfassen</h3><label for="mt">Mangel<input id="mt"></label><div class="row"><label for="mo">Ort<input id="mo"></label><label for="mf">Firma<input id="mf"></label><label for="md">Frist<input id="md" type="date"></label></div><label for="mp">Foto<input id="mp" type="file" accept="image/*" capture="environment"></label><button id="madd">Mangel speichern</button></div>
- <div class="box"><h3>Mängel <span class="tag ${open?'bad':'ok'}">${open} offen</span></h3>${p.defects.map((d,i)=>`<div class="ent">${d.img?`<img src="${d.img}" alt="Foto des Mangels">`:''}<div><b>${esc(d.t)}</b><p class="muted">${esc(d.o)} · ${esc(d.f)}${d.due?' · Frist '+dde(d.due):''}</p><label for="ms${i}">Status<select id="ms${i}" data-st="${i}">${['offen','in Arbeit','erledigt'].map(x=>`<option${x===d.st?' selected':''}>${x}</option>`).join('')}</select></label></div></div>`).join('')||'<p class="muted">Keine Mängel erfasst.</p>'}</div></div>
+ <div class="box"><h3>Mängel <span class="tag ${open?'bad':'ok'}">${open} offen</span></h3>${p.defects.map((d,i)=>`<div class="ent">${isrc(d.img)?`<img src="${isrc(d.img)}" alt="Foto des Mangels">`:''}<div><b>${esc(d.t)}</b><p class="muted">${esc(d.o)} · ${esc(d.f)}${d.due?' · Frist '+dde(d.due):''}</p><label for="ms${i}">Status<select id="ms${i}" data-st="${i}">${['offen','in Arbeit','erledigt'].map(x=>`<option${x===d.st?' selected':''}>${x}</option>`).join('')}</select></label></div></div>`).join('')||'<p class="muted">Keine Mängel erfasst.</p>'}</div></div>
  <div class="box" style="margin-top:24px"><h3>Abnahme</h3>${p.abn?`<p><span class="tag ok">Abnahmeprotokoll vom ${dde(p.abn.d)}</span> ${esc(p.abn.r)}</p><p>${esc(p.abn.t)}</p><p class="muted">Teilnehmende: ${esc(p.abn.w)}</p>`:`<div class="row"><label for="ad">Datum<input id="ad" type="date" value="${today()}"></label><label for="ar">Ergebnis<select id="ar"><option>ohne Vorbehalt</option><option>unter Vorbehalt der offenen Mängel</option></select></label></div><label for="aw">Teilnehmende<input id="aw"></label><label for="at">Feststellungen<textarea id="at"></textarea></label><button id="asave">Abnahmeprotokoll speichern</button>`}</div>`},
  after(){const p=P();
   $('#dadd').onclick=async()=>{const t=$('#dt').value.trim();if(!t)return toast('Bitte Tätigkeiten eintragen');p.diary.unshift({id:uid(),d:$('#dd').value||today(),w:$('#dw').value,n:$('#dn').value,t,img:await readPhoto($('#dp'))});save();render();toast('Eintrag gespeichert')};
@@ -468,11 +511,11 @@ async function addFiles(files){const p=P();let n=0;
  for(const f of files){const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);if(!isPdf&&!/^image\//.test(f.type)){toast(f.name+': nur PDF oder Bild');continue}
   const d={id:uid(),name:f.name,type:isPdf?'pdf':'img',t:nowStr(),pages:1,stand:0};
   if(isPdf){try{d.pages=(await openPdf(f)).numPages}catch(e){toast('PDF konnte nicht gelesen werden: '+e.message);continue}}
-  await idb.put('doc-'+d.id,f);p.docs.push(d);n++}
+  d.asset=await putFile('doc-'+d.id,f);p.docs.push(d);n++}
  if(n){p.stand++;p.docs.slice(-n).forEach(d=>d.stand=p.stand);save();toast(n+' Datei'+(n>1?'en':'')+' hinzugefügt · Stand der Unterlagen '+p.stand)}render()}
 
 /* ---- rasterize one sheet ---- */
-async function raster(doc,page,o){const blob=await idb.get('doc-'+doc.id);if(!blob)throw new Error(doc.name+' fehlt in diesem Browser');
+async function raster(doc,page,o){const blob=await getFile('doc-'+doc.id,doc.asset);if(!blob)throw new Error(doc.name+' ist nicht verfügbar');
  const cv=document.createElement('canvas'),g=cv.getContext('2d');let ppm;
  if(doc.type==='pdf'){const pdf=await openPdf(blob),pg=await pdf.getPage(page);let dpi=o.pdfDpi;let vp=pg.getViewport({scale:dpi/72});const mx=Math.max(vp.width,vp.height);if(mx>7000){dpi*=7000/mx;vp=pg.getViewport({scale:dpi/72})}
   cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;ppm=dpi/0.0254/o.scale}
@@ -529,7 +572,7 @@ const cen=pts=>[pts.reduce((s,q)=>s+q[0],0)/pts.length,pts.reduce((s,q)=>s+q[1],
 /* ---- plan viewer (svg in metres over the raster) ---- */
 const VW={zoom:100,mode:'',pts:[],orig:true};
 async function mountViewer(el,job,si,opt){const s=job.sheets[si];if(!s){el.innerHTML='<p class="muted">Kein Blatt.</p>';return}
- const url=await blobUrl('img-'+job.id+'-'+si);const Wm=s.W/s.ppm,Hm=s.H/s.ppm,fs=Math.max(Wm,Hm)/70;
+ let url=await blobUrl('img-'+job.id+'-'+si);if(!url&&s.img)url='/_blob/'+encodeURIComponent(s.img);const Wm=s.W/s.ppm,Hm=s.H/s.ppm,fs=Math.max(Wm,Hm)/70;
  const areas=P().areas.filter(a=>a.job===job.id&&a.si===si);
  el.innerHTML=`<div class="vwrap"><svg viewBox="0 0 ${Wm} ${Hm}" style="width:${VW.zoom}%"><image href="${url}" x="0" y="0" width="${Wm}" height="${Hm}" preserveAspectRatio="none" opacity="${VW.orig?1:.15}"/>
  ${opt.vec?s.walls.map((w,k)=>`<rect class="wall" data-w="${k}" x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" vector-effect="non-scaling-stroke"><title>Wand ${fmt(Math.max(w.w,w.h),2)} × ${fmt(Math.min(w.w,w.h),2)} m – Klick entfernt</title></rect>`).join('')+s.lines.map((l,k)=>`<line class="ln" data-l="${k}" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join(''):''}
@@ -560,8 +603,8 @@ async function runJob(){const p=P(),sel=Object.entries(WZ.sel).filter(x=>x[1]).m
  for(const [docId,pg] of sel){const doc=p.docs.find(d=>d.id===docId);if(!doc)continue;const name=doc.name+(doc.pages>1?' · Seite '+pg:'');
   try{log(name+': wird gerastert …');await tick();const {cv,ppm}=await raster(doc,+pg,WZ);
    log(name+': Linien und Wände werden erkannt …');await tick();const r=detect(cv,ppm,WZ);
-   const si=job.sheets.length;await idb.put('img-'+job.id+'-'+si,await new Promise(res=>cv.toBlob(res,'image/jpeg',.85)));
-   const sh={name,W:cv.width,H:cv.height,ppm,walls:r.walls,lines:r.lines,rooms:[],geschoss:''};job.sheets.push(sh);
+   const si=job.sheets.length;const img=await putFile('img-'+job.id+'-'+si,await new Promise(res=>cv.toBlob(res,'image/jpeg',.85)));
+   const rd=v=>Math.round(v*1000)/1000;const sh={name,W:cv.width,H:cv.height,ppm,img,walls:r.walls.map(w=>({x:rd(w.x),y:rd(w.y),w:rd(w.w),h:rd(w.h)})),lines:r.lines.map(l=>l.map(rd)),rooms:[],geschoss:''};job.sheets.push(sh);
    log(`${name}: ${r.walls.length} Wände, ${r.lines.length} Linien`);
    if(WZ.ki&&CAP.ki&&CAP.kiImg){log(name+': KI liest Räume und Flächen …');try{const k=await kiRooms(cv,WZ.scale);sh.rooms=k.rooms;sh.geschoss=k.geschoss;job.hints.push(...k.hints.map(h=>name+': '+h));log(`${name}: ${k.rooms.length} Räume erkannt`)}catch(e){log(name+': KI-Erkennung nicht möglich – '+e.message)}}
   }catch(e){log(name+': Fehler – '+e.message)}
@@ -589,7 +632,7 @@ unterlagen:{html(){const p=P();return `<h2>Pläne & Unterlagen</h2><p class="lea
  <div class="acts"><a class="btn" href="#digitalisieren">Pläne digitalisieren</a></div></div>`},
  after(){const p=P();$('#up').onchange=e=>addFiles([...e.target.files]);
   $('#smp').onclick=async()=>{const b=await samplePlan();const f=new File([b],'Beispielplan EG 1-100.png',{type:'image/png'});WZ.dpi=200;WZ.scale=100;addFiles([f])};
-  document.querySelectorAll('[data-deldoc]').forEach(b=>b.onclick=()=>{const d=p.docs[+b.dataset.deldoc];ask(`„${d.name}“ entfernen?`,'Entfernen',()=>{p.docs.splice(+b.dataset.deldoc,1);idb.del('doc-'+d.id);save();render()})})}},
+  document.querySelectorAll('[data-deldoc]').forEach(b=>b.onclick=()=>{const d=p.docs[+b.dataset.deldoc];ask(`„${d.name}“ entfernen?`,'Entfernen',()=>{p.docs.splice(+b.dataset.deldoc,1);dropFile('doc-'+d.id,d.asset);save();render()})})}},
 
 digitalisieren:{html(){const p=P(),st=WZ.step;const job=p.jobs.find(j=>j.id===WZ.job)||p.jobs[0];
  const steps=`<ol class="steps">${['Pläne wählen','Ausgabe festlegen','Starten','Ergebnis prüfen'].map((t,i)=>`<li class="${i+1===st?'on':i+1<st?'done':''}"><b>${i+1}</b>${t}</li>`).join('')}</ol>`;
@@ -651,7 +694,7 @@ digitalisieren:{html(){const p=P(),st=WZ.step;const job=p.jobs.find(j=>j.id===WZ
   if($('#dcsv'))$('#dcsv').onclick=()=>dl(base+'-raeume.csv','﻿'+csvRooms(job),'text/csv');
   if($('#chk'))$('#chk').onclick=()=>ask('Ergebnis fachlich geprüft und zur Übergabe freigeben?','Freigeben',()=>{job.st='Geprüft';p.log.unshift({d:today(),t:'Digitalisierung geprüft & übergeben'});save();render()});
   $('#newjob').onclick=()=>{WZ.step=1;WZ.log=[];render()};
-  $('#deljob').onclick=()=>ask('Dieses Ergebnis löschen?','Löschen',()=>{p.jobs=p.jobs.filter(j=>j.id!==job.id);p.areas=p.areas.filter(a=>a.job!==job.id);job.sheets.forEach((_,i)=>idb.del('img-'+job.id+'-'+i));WZ.job='';WZ.step=p.jobs.length?4:1;save();render()})}},
+  $('#deljob').onclick=()=>ask('Dieses Ergebnis löschen?','Löschen',()=>{p.jobs=p.jobs.filter(j=>j.id!==job.id);p.areas=p.areas.filter(a=>a.job!==job.id);job.sheets.forEach((x,i)=>dropFile('img-'+job.id+'-'+i,x.img));WZ.job='';WZ.step=p.jobs.length?4:1;save();render()})}},
 
 flaechen:{html(){const p=P();const job=p.jobs.find(j=>j.id===WZ.job)||p.jobs[0];
  if(!job)return `<h2>Flächenberechnung</h2><p class="lead">Räume direkt im digitalisierten Plan umfahren, Fläche nach Wohnflächenverordnung anrechnen.</p><div class="box"><p>Zuerst einen Plan digitalisieren.</p><div class="acts"><a class="btn" href="#digitalisieren">Pläne digitalisieren</a></div></div>`;
@@ -706,9 +749,9 @@ kalender:{html(){const m=S.calM||today().slice(0,7);const [y,mo]=m.split('-').ma
  after(){const sh=n=>{const [y,m]=(S.calM||today().slice(0,7)).split('-').map(Number);const d=new Date(y,m-1+n,1);S.calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()};$('#cp').onclick=()=>sh(-1);$('#cn').onclick=()=>sh(1);$('#ct').onclick=()=>{S.calM='';render()}}},
 
 einstellungen:{html(){return `<h2>Einstellungen</h2><div class="two"><div class="box"><h3>Büro</h3><p class="muted">Diese Angaben füllen die Formulare als Entwurfsverfasser.</p>${F('Büroname','office.name',{root:'S'})}${F('Kammer-Mitgliedsnummer','office.kam',{root:'S'})}${F('Anschrift','office.str',{root:'S'})}</div>
- <div class="box"><h3>Daten</h3><p>Projekte, Listen und Ergebnisse liegen in diesem Browser. Plandateien und Rasterbilder liegen getrennt im Browser-Speicher und sind nicht im Export enthalten.</p><div class="acts"><button class="ghost" id="exp">Alle Daten exportieren</button><button class="ghost" id="imp">Daten importieren</button></div></div></div>`},
+ <div class="box"><h3>Daten</h3><p>${ST.mode==='db'?'Alles wird automatisch dauerhaft gespeichert und ist auf jedem Gerät gleich, auf dem du diese Seite mit deinem Konto öffnest. Lesen und ändern kannst nur du.':'Diese Ansicht speichert nur in diesem Browser.'}</p><p class="muted">Der Export enthält Projekte, Listen und Ergebnisse als Sicherung, aber keine Fotos und Plandateien.</p><div class="acts"><button class="ghost" id="exp">Alle Daten exportieren</button><button class="ghost" id="imp">Daten importieren</button></div></div></div>`},
  after(){$('#exp').onclick=()=>dl('planbuero-export.json',JSON.stringify(S),'application/json');
-  $('#imp').onclick=()=>dlg('<h3>Daten importieren</h3><p class="muted">Exportierten Text einfügen. Vorhandene Daten werden ersetzt.</p><textarea id="impt" rows="8"></textarea>',()=>{try{const d=JSON.parse($('#impt').value);if(!Array.isArray(d.projects))throw 0;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}catch(e){toast('Text nicht lesbar');return false}},'Importieren')}}
+  $('#imp').onclick=()=>dlg('<h3>Daten importieren</h3><p class="muted">Exportierten Text einfügen. Vorhandene Daten werden ersetzt.</p><textarea id="impt" rows="8"></textarea>',()=>{try{const d=JSON.parse($('#impt').value);if(!Array.isArray(d.projects))throw 0;S=d;normS();save();render();toast('Importiert')}catch(e){toast('Text nicht lesbar');return false}},'Importieren')}}
 });
 
 /* ---- generic office lists ---- */
@@ -748,13 +791,17 @@ function checks(){const c=[],t=today();
  return c}
 
 function render(){const v=view(),office=OFFICE.has(v);
+ if(!ST.ready){$('#shell').classList.add('office');$('#side').innerHTML='<div class="brand">Planbüro</div>';$('#main').innerHTML=`<h2>Daten werden geladen …</h2>${ST.slow?'<p class="lead">Der Speicher antwortet noch nicht. Die Seite lädt weiter, sobald die Verbindung steht.</p>':''}`;return}
+ if(!office&&!S.projects.length){$('#shell').classList.add('office');renderSide(v);$('#main').innerHTML='<h2>Noch kein Projekt</h2><p class="lead">Lege dein erstes Projekt an.</p><button id="newp0">Projekt anlegen</button>';$('#newp0').onclick=()=>{const p=blank();S.projects.push(p);S.cur=p.id;save();go('p-uebersicht')};return}
  $('#shell').classList.toggle('office',office);
- const nchk=checks().length;
- $('#side').innerHTML=`<div class="brand">Planbüro</div><div class="off">Büro<b>${esc(S.office.name)}</b></div>`+SIDE.map(([k,l])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${l}${k==='projekte'?`<small>${S.projects.length}</small>`:k==='pruefungen'&&nchk?`<small>${nchk}</small>`:''}</a>`).join('');
+ renderSide(v);
  $('#psel').innerHTML=pselHtml();
  const cur=v==='bauherr'?'fragebogen':v;
  $('#pmn').innerHTML=PTOP.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')+PGRP.map(([g,items],i)=>`<div class="grp"><span>${i+1}</span>${g}</div><div class="sub">${items.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}</div>`).join('');
  $('#main').innerHTML=VIEWS[v].html();VIEWS[v].after?.()}
+function renderSide(v){const nchk=checks().length;
+ $('#side').innerHTML=`<div class="brand">Planbüro</div><div class="off">${S.office.name?'Büro<b>'+esc(S.office.name)+'</b>':'<b>Mein Bauprojekt</b>'}<span id="sst">${ST.mode==='db'?esc(ST.status||'Gespeichert'):'Nur in diesem Browser'}</span></div>`+SIDE.map(([k,l])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${l}${k==='projekte'?`<small>${S.projects.length}</small>`:k==='pruefungen'&&nchk?`<small>${nchk}</small>`:''}</a>`).join('');
+}
 
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.p)return;
  let v=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':parseFloat(t.value)):t.value;
@@ -766,6 +813,7 @@ $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').classLis
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').classList.remove('on')});
 window.addEventListener('hashchange',render);
 render();
+initStore();
 }
 </script>
 </body>
